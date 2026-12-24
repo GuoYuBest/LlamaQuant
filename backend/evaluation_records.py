@@ -9,6 +9,7 @@ from typing import Any
 
 from .evaluation_engine import EvaluationEngine
 from .evaluation_scoring import EvaluationDataset
+from .quantize import ModelSource
 from .schemas import (
     EvaluationCase,
     EvaluationDatasetSummary,
@@ -88,6 +89,28 @@ def scoring_protocol(engine: EvaluationEngine, dataset: EvaluationDataset) -> st
     })
 
 
+def evaluation_model_identity(model: ModelSource) -> str:
+    return stable_digest([signature for _, signature in model.files])
+
+
+def find_evaluation_baseline(
+    db: sqlite3.Connection, kind: str, dataset_id: str, protocol: str, fixed_model_identity: str | None = None,
+) -> str | None:
+    query = """SELECT s.evaluation_id FROM solo_evaluations s JOIN evaluations e ON e.id = s.evaluation_id
+               WHERE e.kind = ? AND s.dataset_id = ? AND s.protocol_key = ?
+                 AND e.status = 'SUCCEEDED' AND s.rank IS NOT NULL AND s.score_json IS NOT NULL"""
+    if fixed_model_identity is None:
+        row = db.execute(query + " ORDER BY s.rank DESC, e.rowid ASC LIMIT 1", (kind, dataset_id, protocol)).fetchone()
+    else:
+        row = db.execute(query + " AND s.model_identity = ? ORDER BY e.rowid ASC LIMIT 1",
+                         (kind, dataset_id, protocol, fixed_model_identity)).fetchone()
+    return row["evaluation_id"] if row is not None else None
+
+
+def is_baseline_establishment(row: sqlite3.Row) -> bool:
+    return row["dataset_id"] is not None and json.loads(row["request_json"]).get("establish_baseline") is True
+
+
 def history_item(row: sqlite3.Row) -> EvaluationHistoryItem:
     result = EvaluationResult.model_validate_json(row["result_json"]) if row["result_json"] else None
     return EvaluationHistoryItem(
@@ -96,6 +119,7 @@ def history_item(row: sqlite3.Row) -> EvaluationHistoryItem:
         baseline_model_path=row["baseline_model_path"] if row["dataset_id"] else row["source_path"],
         status=row["status"], score=result.rows[0].output if result and result.rows else None,
         created_at=row["created_at"],
+        establish_baseline=is_baseline_establishment(row),
     )
 
 

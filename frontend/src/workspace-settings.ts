@@ -11,6 +11,7 @@ export function bindWorkspaceSettings(onSave: (workspace: Workspace) => void, ch
   const llamaDirectory = element<HTMLInputElement>('settings-llama-directory');
   const outputDirectory = element<HTMLInputElement>('settings-output-directory');
   const judgePath = element<HTMLInputElement>('settings-evaluation-judge');
+  const baselinePath = element<HTMLInputElement>('settings-evaluation-baseline');
   const cancel = element<HTMLButtonElement>('settings-cancel');
   const save = element<HTMLButtonElement>('settings-save');
   const message = element('settings-message');
@@ -44,6 +45,7 @@ export function bindWorkspaceSettings(onSave: (workspace: Workspace) => void, ch
       llamaDirectory.value = workspace.engine.directory ?? '';
       outputDirectory.value = workspace.outputDirectory;
       judgePath.value = workspace.evaluationJudgePath ?? '';
+      baselinePath.value = workspace.evaluationBaselinePath ?? '';
     } catch (error) {
       if (loadGeneration !== generation || !dialog.open) return;
       showMessage(errorMessage, apiErrorMessage(error, '读取工作区设置失败，请重试。'));
@@ -63,11 +65,13 @@ export function bindWorkspaceSettings(onSave: (workspace: Workspace) => void, ch
     const llamaPath = llamaDirectory.value.trim() || null;
     const outputPath = outputDirectory.value.trim();
     const evaluationJudgePath = judgePath.value.trim() || null;
+    const evaluationBaselinePath = baselinePath.value.trim() || null;
     const update: WorkspaceUpdate = {};
     if (modelPath !== original.modelDirectory) update.modelDirectory = modelPath;
     if (llamaPath !== original.engine.directory) update.llamaDirectory = llamaPath;
     if (outputPath !== original.outputDirectory) update.outputDirectory = outputPath;
     if (evaluationJudgePath !== (original.evaluationJudgePath ?? null)) update.evaluationJudgePath = evaluationJudgePath;
+    if (evaluationBaselinePath !== (original.evaluationBaselinePath ?? null)) update.evaluationBaselinePath = evaluationBaselinePath;
 
     if (!Object.keys(update).length) {
       dialog.close();
@@ -107,6 +111,9 @@ export function bindWorkspaceSettings(onSave: (workspace: Workspace) => void, ch
   element('browse-output-directory').addEventListener('click', () => { chooseDirectory(outputDirectory); });
   element('browse-evaluation-judge').addEventListener('click', () => {
     chooseDirectory(judgePath, { initialDirectory: modelDirectory.value.trim() || null });
+  });
+  element('browse-evaluation-baseline').addEventListener('click', () => {
+    chooseDirectory(baselinePath, { initialDirectory: modelDirectory.value.trim() || null });
   });
 
   return opener;

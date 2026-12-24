@@ -136,6 +136,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             default_quantization=DEFAULT_QUANTIZATION,
             quantization_options=list(engine_capabilities(executable).presets),
             evaluation_judge_path=choices.evaluation_judge_path,
+            evaluation_baseline_path=choices.evaluation_baseline_path,
         )
 
     @app.get("/api/workspace")
@@ -149,11 +150,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "output_directory": "导出目录",
             "llama_directory": "llama.cpp 目录",
         }
+        evaluation_models = {
+            "evaluation_judge_path": ("INVALID_EVALUATION_JUDGE", "裁判模型"),
+            "evaluation_baseline_path": ("INVALID_EVALUATION_BASELINE", "基线模型"),
+        }
         changes = update.model_dump(exclude_unset=True)
         for field, value in changes.items():
             if value is None:
                 continue
-            if field == "evaluation_judge_path":
+            if field in evaluation_models:
                 try:
                     path = Path(value)
                     if not path.is_absolute() or path.suffix.lower() != ".gguf":
@@ -161,7 +166,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     path = path.resolve(strict=True)
                     changes[field] = str(read_model_source(path.parent, path).entry)
                 except (OSError, RuntimeError, ValueError) as exc:
-                    raise ApiError(422, "INVALID_EVALUATION_JUDGE", "请选择可读取的完整 GGUF 裁判模型。") from exc
+                    code, label = evaluation_models[field]
+                    raise ApiError(422, code, f"请选择可读取的完整 GGUF {label}。") from exc
                 continue
             try:
                 changes[field] = str(existing_directory(value))
@@ -290,7 +296,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         jobs: Annotated[Jobs, Depends(task_manager)], page: Annotated[int, Query(ge=1)] = 1,
         page_size: Annotated[int, Query(alias="pageSize", ge=1, le=100)] = 50,
     ) -> EvaluationLibrary:
-        return jobs.evaluation_library(page, page_size)
+        choices = preferences.get()
+        baseline_path = choices.evaluation_baseline_path if page == 1 else None
+        executable = settings.find_server_executable(choices.llama_directory) if baseline_path else None
+        return jobs.evaluation_library(
+            page, page_size, baseline_path=baseline_path, executable=executable, judge_path=choices.evaluation_judge_path,
+        )
 
     @app.post("/api/evaluation-library/datasets", dependencies=[Depends(require_local_client)], responses=TASK_ERRORS)
     def save_evaluation_dataset(
@@ -305,7 +316,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ) -> EvaluationSnapshot:
         choices = preferences.get()
         executable = settings.find_server_executable(choices.llama_directory)
-        return jobs.start_solo_evaluation(request, executable, choices.evaluation_judge_path)
+        return jobs.start_solo_evaluation(request, executable, choices.evaluation_judge_path,
+                                          baseline_path=choices.evaluation_baseline_path)
 
     @app.post("/api/evaluations", status_code=202, dependencies=[Depends(require_local_client)], responses=TASK_ERRORS)
     def start_evaluation(request: EvaluationStart, jobs: Annotated[Jobs, Depends(task_manager)]) -> EvaluationSnapshot:

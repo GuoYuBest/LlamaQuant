@@ -36,7 +36,12 @@ const settingsButton = bindWorkspaceSettings(applyWorkspaceSettings, chooseDirec
 const configureTask = bindTaskPanel({
   browseFile: chooseDirectory,
   getModelDirectory: () => workspace?.modelDirectory ?? null,
-  getJudgePath: () => workspace?.evaluationJudgePath ?? null,
+  getWorkspace: () => workspace,
+  refreshWorkspace: async () => {
+    const current = workspace;
+    const latest = await getWorkspace();
+    if (workspace === current) applyWorkspaceSettings(latest);
+  },
 });
 
 let modelPage: ModelPage | null = null;

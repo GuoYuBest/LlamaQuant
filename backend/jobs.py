@@ -35,9 +35,11 @@ from .evaluation_records import (
     EVALUATION_SELECT,
     comparison_result,
     dataset_summary,
+    evaluation_model_identity,
+    find_evaluation_baseline,
     history_item,
+    is_baseline_establishment,
     scoring_protocol,
-    stable_digest,
 )
 from .evaluation_scoring import (
     EvaluationDataset, load_review, parse_dataset, score_code, score_single_code, score_single_text,
@@ -51,6 +53,7 @@ from .schemas import (
     ComparisonSnapshot,
     ComparisonStart,
     ErrorDetail,
+    EvaluationBaselineStatus,
     EvaluationDatasetSave,
     EvaluationDatasetSummary,
     EvaluationKind,
@@ -243,7 +246,20 @@ def _evaluation_snapshot(row: sqlite3.Row) -> EvaluationSnapshot:
         model_path=row["output_path"] if row["dataset_id"] else None, dataset_id=row["dataset_id"],
         baseline_model_path=row["baseline_model_path"], baseline_evaluation_id=row["baseline_id"],
         created_at=row["created_at"],
+        establish_baseline=is_baseline_establishment(row),
     )
+
+
+def _prepare_solo_engine(
+    executable: Path | None, model_path: str, judge_path: str | None, dataset: EvaluationDataset,
+) -> EvaluationEngine:
+    if dataset.has_open and not judge_path:
+        raise EvaluationError("JUDGE_MODEL_REQUIRED", "评测集含开放题，请先在工作区设置中配置独立裁判模型。")
+    return prepare_single_engine(executable, model_path, judge_path if dataset.has_open else None)
+
+
+def _normalized_model_path(path: str | None) -> str | None:
+    return os.path.normcase(os.path.normpath(path)) if path else None
 
 
 def _artifact_identity(path: Path) -> str:
@@ -588,7 +604,35 @@ class Jobs:
             ).fetchone()
             return dataset_summary(row)
 
-    def evaluation_library(self, page: int, page_size: int) -> EvaluationLibrary:
+    def _fixed_baseline_statuses(
+        self, datasets: list[sqlite3.Row], executable: Path | None, judge_path: str | None, baseline_path: str,
+    ) -> list[EvaluationBaselineStatus]:
+        states = []
+        for saved in datasets:
+            kind, dataset_id = saved["kind"], saved["id"]
+            try:
+                dataset = parse_dataset(kind, saved["text"])
+                engine = _prepare_solo_engine(executable, baseline_path, judge_path, dataset)
+                engine.validate()
+            except EvaluationError as exc:
+                states.append(EvaluationBaselineStatus(
+                    kind=kind, dataset_id=dataset_id, state="unavailable", reason=str(exc),
+                ))
+                continue
+            protocol = scoring_protocol(engine, dataset)
+            model_identity = evaluation_model_identity(engine.source)
+            with self._db() as db:
+                baseline_id = find_evaluation_baseline(db, kind, dataset_id, protocol, model_identity)
+            states.append(EvaluationBaselineStatus(
+                kind=kind, dataset_id=dataset_id, state="ready" if baseline_id else "missing",
+                evaluation_id=baseline_id,
+            ))
+        return states
+
+    def evaluation_library(
+        self, page: int, page_size: int, *, baseline_path: str | None = None, executable: Path | None = None,
+        judge_path: str | None = None,
+    ) -> EvaluationLibrary:
         with self._db() as db:
             db.execute("BEGIN")
             datasets = db.execute("""SELECT d.* FROM evaluation_datasets d
@@ -602,18 +646,28 @@ class Jobs:
             datasets=[dataset_summary(row) for row in datasets], history=[history_item(row) for row in rows],
             pagination=Pagination(page=page, page_size=page_size, total_items=total,
                                   total_pages=(total + page_size - 1) // page_size),
+            baselines=self._fixed_baseline_statuses(datasets, executable, judge_path, baseline_path)
+            if page == 1 and baseline_path else [],
         )
 
     def start_solo_evaluation(
-        self, request: SoloEvaluationStart, executable: Path | None, judge_path: str | None,
+        self, request: SoloEvaluationStart, executable: Path | None, judge_path: str | None, *,
+        baseline_path: str | None = None,
     ) -> EvaluationSnapshot:
         evaluation_id = request.request_id
-        payload = json.dumps({"mode": "solo", **request.model_dump(exclude={"request_id"})},
+        payload = json.dumps({"mode": "solo", **request.model_dump(exclude={"request_id"}, exclude_defaults=True)},
                              ensure_ascii=False, sort_keys=True)
         with self._lock, self._db() as db:
             existing = self._evaluation_replay(db, evaluation_id, payload)
             if existing is not None:
                 return existing
+            normalized_baseline = _normalized_model_path(baseline_path)
+            if ("expected_baseline_path" in request.model_fields_set
+                    and _normalized_model_path(request.expected_baseline_path) != normalized_baseline):
+                raise JobError(409, "WORKSPACE_CHANGED", "基线模型设置已变更，请刷新后重新核对。")
+            if request.establish_baseline and (not baseline_path
+                                               or _normalized_model_path(request.model_path) != normalized_baseline):
+                raise JobError(409, "WORKSPACE_CHANGED", "请使用工作区设置中已保存的基线模型建立成绩。")
             self._check_idle(db)
             saved = db.execute("SELECT * FROM evaluation_datasets WHERE kind = ? AND id = ?",
                                (request.kind, request.dataset_id)).fetchone()
@@ -621,13 +675,17 @@ class Jobs:
             raise JobError(404, "EVALUATION_DATASET_NOT_FOUND", "找不到这份已保存的评测集。")
         try:
             dataset = parse_dataset(request.kind, saved["text"])
-            if dataset.has_open and not judge_path:
-                raise EvaluationError("JUDGE_MODEL_REQUIRED", "评测集含开放题，请先在工作区设置中配置独立裁判模型。")
-            engine = prepare_single_engine(executable, request.model_path, judge_path if dataset.has_open else None)
+            model_path = baseline_path if request.establish_baseline and baseline_path else request.model_path
+            engine = _prepare_solo_engine(executable, model_path, judge_path, dataset)
+            fixed_engine = None
+            if baseline_path:
+                fixed_engine = engine if request.establish_baseline else _prepare_solo_engine(
+                    executable, baseline_path, judge_path, dataset,
+                )
         except EvaluationError as exc:
             raise JobError(exc.status_code, exc.code, str(exc)) from exc
         protocol = scoring_protocol(engine, dataset)
-        model_identity = stable_digest([signature for _, signature in engine.source.files])
+        model_identity = evaluation_model_identity(engine.source)
         with self._lock:
             with self._db() as db:
                 db.execute("BEGIN IMMEDIATE")
@@ -635,12 +693,19 @@ class Jobs:
                 if existing is not None:
                     return existing
                 self._check_idle(db)
-                baseline = db.execute(
-                    """SELECT s.evaluation_id FROM solo_evaluations s JOIN evaluations e ON e.id = s.evaluation_id
-                       WHERE e.kind = ? AND s.dataset_id = ? AND s.protocol_key = ?
-                         AND e.status = 'SUCCEEDED' AND s.rank IS NOT NULL AND s.score_json IS NOT NULL
-                       ORDER BY s.rank DESC, e.rowid ASC LIMIT 1""", (request.kind, request.dataset_id, protocol),
-                ).fetchone()
+                fixed_identity = None
+                if fixed_engine is not None:
+                    try:
+                        engine.validate()
+                        fixed_engine.validate()
+                    except EvaluationError as exc:
+                        raise JobError(exc.status_code, exc.code, str(exc)) from exc
+                    fixed_identity = evaluation_model_identity(fixed_engine.source)
+                baseline_id = find_evaluation_baseline(db, request.kind, request.dataset_id, protocol, fixed_identity)
+                if request.establish_baseline and baseline_id is not None:
+                    raise JobError(409, "EVALUATION_BASELINE_ALREADY_READY", "这份评测集已有固定基线成绩。")
+                if fixed_identity is not None and baseline_id is None and not request.establish_baseline:
+                    raise JobError(409, "EVALUATION_BASELINE_REQUIRED", "请先为这份评测集建立固定基线成绩。")
                 created = time.time()
                 db.execute(
                     """INSERT INTO evaluations(id, kind, request_json, sample_name, source_path, output_path, judge_path,
@@ -653,8 +718,7 @@ class Jobs:
                 db.execute(
                     """INSERT INTO solo_evaluations(evaluation_id, dataset_id, protocol_key, model_identity,
                          baseline_id, created_at) VALUES (?, ?, ?, ?, ?, ?)""",
-                    (evaluation_id, request.dataset_id, protocol, model_identity,
-                     baseline["evaluation_id"] if baseline else None, created),
+                    (evaluation_id, request.dataset_id, protocol, model_identity, baseline_id, created),
                 )
             return self._start_evaluation_worker(
                 evaluation_id, lambda active: self._generate_evaluation(active, request.kind, engine, dataset, single=True),

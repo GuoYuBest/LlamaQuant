@@ -24,6 +24,7 @@ class Workspace(ApiModel):
     default_quantization: str
     quantization_options: list[str]
     evaluation_judge_path: str | None = None
+    evaluation_baseline_path: str | None = None
 
 
 DirectoryPath = Annotated[str, Field(min_length=1, max_length=32767)]
@@ -39,6 +40,7 @@ class WorkspaceUpdate(ApiModel):
     output_directory: DirectoryPath | None = None
     llama_directory: DirectoryPath | None = None
     evaluation_judge_path: DirectoryPath | None = None
+    evaluation_baseline_path: DirectoryPath | None = None
 
 
 class DirectoryEntry(ApiModel):
@@ -209,6 +211,8 @@ class SoloEvaluationStart(ApiModel):
     kind: EvaluationKind
     dataset_id: EvaluationDigest
     model_path: DirectoryPath
+    establish_baseline: bool = False
+    expected_baseline_path: DirectoryPath | None = None
 
 
 class EvaluationMetric(ApiModel):
@@ -272,6 +276,7 @@ class EvaluationSnapshot(ApiModel):
     baseline_model_path: str | None = None
     baseline_evaluation_id: RequestId | None = None
     created_at: FiniteFloat | None = None
+    establish_baseline: bool = False
 
 
 class CurrentEvaluations(ApiModel):
@@ -288,12 +293,22 @@ class EvaluationHistoryItem(ApiModel):
     status: EvaluationStatus
     score: str | None
     created_at: FiniteFloat | None
+    establish_baseline: bool = False
+
+
+class EvaluationBaselineStatus(ApiModel):
+    kind: EvaluationKind
+    dataset_id: EvaluationDigest
+    state: Literal["ready", "missing", "unavailable"]
+    evaluation_id: RequestId | None = None
+    reason: str | None = None
 
 
 class EvaluationLibrary(ApiModel):
     datasets: list[EvaluationDatasetSummary]
     history: list[EvaluationHistoryItem]
     pagination: Pagination
+    baselines: list[EvaluationBaselineStatus] = Field(default_factory=list)
 
 
 class EvaluationPatch(ApiModel):

@@ -139,7 +139,7 @@
       <section id="standalone-comparison-panel" aria-labelledby="evaluation-title" hidden>
         <div class="intro">
           <h1 id="evaluation-title">模型测评</h1>
-          <p>自动与同一评测集和评分规则下的历史最佳成绩对比。</p>
+          <p>按同一评测集和评分规则，与固定基线或历史最佳成绩对比。</p>
         </div>
         <div class="panel evaluation-model-choice">
           <label for="evaluation-model-path">选择模型</label>
@@ -346,6 +346,7 @@
             <span class="task-status" data-part="status" role="status" data-status="IDLE">待评测</span>
             <button type="button" class="button" data-part="choose-file">选择并保存评测集</button>
             <input type="file" data-part="file" accept=".jsonl,application/x-ndjson,application/jsonl,text/plain" hidden />
+            <button type="button" class="button" data-part="establish-baseline" hidden disabled>建立基线</button>
             <button type="submit" class="button button-primary" data-part="start" disabled>开始评测</button>
           </div>
         </form>
@@ -372,14 +373,14 @@
           </div>
           <div data-part="result" hidden>
             <table class="comparison-results evaluation-metric-table" data-part="metrics">
-              <thead><tr><th scope="col">指标</th><th scope="col" data-part="candidate-heading">待测模型</th><th scope="col" data-part="baseline-heading">基线</th><th scope="col">差值</th></tr></thead>
+              <thead><tr><th scope="col">指标</th><th scope="col" data-part="baseline-heading">基线模型</th><th scope="col" data-part="candidate-heading">待测模型</th><th scope="col">差值</th></tr></thead>
               <tbody data-part="metric-rows"></tbody>
             </table>
             <ul data-part="result-notes" class="evaluation-notes" hidden></ul>
             <section class="evaluation-history" data-part="case-results" hidden>
               <h4>逐题结果</h4>
               <table class="comparison-results evaluation-cases">
-                <thead><tr><th scope="col">题号</th><th scope="col" data-part="case-candidate-heading">待测模型</th><th scope="col" data-part="case-baseline-heading">基线</th></tr></thead>
+                <thead><tr><th scope="col">题号</th><th scope="col" data-part="case-baseline-heading">基线模型</th><th scope="col" data-part="case-candidate-heading">待测模型</th></tr></thead>
                 <tbody data-part="case-rows"></tbody>
               </table>
             </section>
@@ -395,15 +396,15 @@
               <h5 data-part="history-title"></h5>
               <button type="button" class="button" data-part="history-return">返回最新结果</button>
             </div>
-            <table class="comparison-results">
-              <thead><tr><th scope="col">指标</th><th scope="col" data-part="history-candidate-heading">待测模型</th><th scope="col" data-part="history-baseline-heading">基线</th><th scope="col">差值</th></tr></thead>
+            <table class="comparison-results evaluation-metric-table">
+              <thead><tr><th scope="col">指标</th><th scope="col" data-part="history-baseline-heading">基线模型</th><th scope="col" data-part="history-candidate-heading">待测模型</th><th scope="col">差值</th></tr></thead>
               <tbody data-part="history-metrics"></tbody>
             </table>
             <ul data-part="history-notes" class="evaluation-notes" hidden></ul>
             <div data-part="history-cases-panel" hidden>
               <h5>逐题结果</h5>
               <table class="comparison-results evaluation-cases">
-                <thead><tr><th scope="col">题号</th><th scope="col" data-part="history-case-candidate-heading">待测模型</th><th scope="col" data-part="history-case-baseline-heading">基线</th></tr></thead>
+                <thead><tr><th scope="col">题号</th><th scope="col" data-part="history-case-baseline-heading">基线模型</th><th scope="col" data-part="history-case-candidate-heading">待测模型</th></tr></thead>
                 <tbody data-part="history-cases"></tbody>
               </table>
             </div>
@@ -441,6 +442,14 @@
                 <input id="settings-output-directory" class="path path-input" type="text" autocomplete="off" spellcheck="false" required />
                 <button type="button" class="button" id="browse-output-directory" aria-label="浏览导出目录" aria-haspopup="dialog">浏览</button>
               </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="settings-evaluation-baseline">固定基线模型</label>
+              <div class="path-field">
+                <input id="settings-evaluation-baseline" class="path path-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="evaluation-baseline-hint" />
+                <button type="button" class="button" id="browse-evaluation-baseline" aria-label="浏览固定基线模型" aria-haspopup="dialog">浏览</button>
+              </div>
+              <p id="evaluation-baseline-hint" class="field-hint">选择本机 GGUF。留空时使用同题集、同规则下的历史最佳成绩。</p>
             </div>
             <div class="field">
               <label class="field-label" for="settings-evaluation-judge">开放题裁判模型</label>

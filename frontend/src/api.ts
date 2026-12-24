@@ -5,6 +5,7 @@ export interface Workspace {
   defaultQuantization: string;
   quantizationOptions: string[];
   evaluationJudgePath?: string | null;
+  evaluationBaselinePath?: string | null;
 }
 
 export interface ModelCandidate {
@@ -31,6 +32,7 @@ export interface WorkspaceUpdate {
   outputDirectory?: string;
   llamaDirectory?: string | null;
   evaluationJudgePath?: string | null;
+  evaluationBaselinePath?: string | null;
 }
 
 export interface DirectoryListing {
@@ -121,12 +123,22 @@ export interface EvaluationHistoryItem {
   status: EvaluationStatus;
   score: string | null;
   createdAt: number | null;
+  establishBaseline?: boolean;
+}
+
+export interface EvaluationBaselineState {
+  kind: EvaluationKind;
+  datasetId: string;
+  state: 'ready' | 'missing' | 'unavailable';
+  evaluationId: string | null;
+  reason: string | null;
 }
 
 export interface EvaluationLibrary {
   datasets: SavedEvaluationDataset[];
   history: EvaluationHistoryItem[];
   pagination: ModelPage['pagination'];
+  baselines: EvaluationBaselineState[];
 }
 
 export interface StartSoloEvaluationRequest {
@@ -134,6 +146,8 @@ export interface StartSoloEvaluationRequest {
   kind: EvaluationKind;
   datasetId: string;
   modelPath: string;
+  expectedBaselinePath: string | null;
+  establishBaseline?: boolean;
 }
 
 export interface EvaluationMetric {
@@ -163,6 +177,7 @@ export interface EvaluationSnapshot {
   baselineModelPath?: string | null;
   baselineEvaluationId?: string | null;
   createdAt?: number | null;
+  establishBaseline?: boolean;
   result: {
     rows: EvaluationMetric[];
     notes: string[];

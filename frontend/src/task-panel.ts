@@ -5,7 +5,7 @@ import {
 import { bindComparisonPanel } from './comparison-panel';
 import { element, showMessage } from './dom';
 import { bindEvaluationModel, type EvaluationModelOptions } from './evaluation-models';
-import { bindEvaluationTasks } from './evaluation-tasks';
+import { bindEvaluationTasks, type EvaluationOptions } from './evaluation-tasks';
 import { formatElapsed, formatSize } from './format';
 
 const statusLabels: Record<TaskStatus, string> = {
@@ -43,7 +43,7 @@ function sameConfiguration(a: TaskConfiguration, b: TaskConfiguration): boolean 
     a.outputDirectory === b.outputDirectory && a.enginePath === b.enginePath && a.quantization === b.quantization;
 }
 
-export function bindTaskPanel(modelOptions: EvaluationModelOptions & { getJudgePath: () => string | null }):
+export function bindTaskPanel(modelOptions: EvaluationModelOptions & Pick<EvaluationOptions, 'getWorkspace' | 'refreshWorkspace'>):
   (values: TaskConfiguration | null, reason?: string) => void {
   const startButton = element<HTMLButtonElement>('start-quantization');
   const startNote = element('execution-note');
@@ -86,7 +86,8 @@ export function bindTaskPanel(modelOptions: EvaluationModelOptions & { getJudgeP
   const evaluations = bindEvaluationTasks(render, {
     getModelPath: model.getPath,
     restoreModelPath: model.restorePath,
-    getJudgePath: modelOptions.getJudgePath,
+    getWorkspace: modelOptions.getWorkspace,
+    refreshWorkspace: modelOptions.refreshWorkspace,
   });
 
   function rememberStart(request: StartTaskRequest | null): void {

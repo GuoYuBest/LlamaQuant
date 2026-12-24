@@ -162,3 +162,82 @@ class ComparisonSnapshot(ApiModel):
     output_path: str | None = None
     metrics: ComparisonMetrics | None = None
     error: ErrorDetail | None = None
+
+
+EvaluationKind = Literal["extraction", "question-answering", "code-repair"]
+EvaluationStatus = Literal[
+    "RUNNING", "CANCELLING", "SUCCEEDED", "FAILED", "CANCELLED", "INTERRUPTED", "REVIEW_REQUIRED"
+]
+EvaluationPhase = Literal["SOURCE", "OUTPUT", "JUDGE", "PATCH_TESTS"]
+EvaluationDigest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+class EvaluationStart(ApiModel):
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: RequestId
+    kind: EvaluationKind
+    sample_name: Annotated[str, Field(min_length=1, max_length=255)]
+    text: Annotated[str, Field(min_length=1, max_length=1048576)]
+    source_path: DirectoryPath
+    output_path: DirectoryPath
+    judge_path: DirectoryPath | None = None
+
+
+class EvaluationMetric(ApiModel):
+    label: str
+    source: str
+    output: str
+    change: str
+
+
+class EvaluationCase(ApiModel):
+    id: str
+    source: str
+    output: str
+
+
+class EvaluationResult(ApiModel):
+    rows: list[EvaluationMetric]
+    notes: list[str]
+    cases: list[EvaluationCase]
+
+
+class EvaluationSnapshot(ApiModel):
+    id: str
+    kind: EvaluationKind
+    status: EvaluationStatus
+    phase: EvaluationPhase | None
+    sample_name: str
+    source_path: str
+    output_path: str
+    judge_path: str | None
+    case_count: int
+    completed: int
+    total: int
+    elapsed_seconds: int
+    engine_version: str
+    result: EvaluationResult | None
+    error: ErrorDetail | None
+
+
+class CurrentEvaluations(ApiModel):
+    tasks: list[EvaluationSnapshot]
+
+
+class EvaluationPatch(ApiModel):
+    arm: Literal["source", "output"]
+    case_id: str
+    diff: str
+
+
+class EvaluationReview(ApiModel):
+    digest: EvaluationDigest
+    patches: list[EvaluationPatch]
+    notes: list[str]
+
+
+class EvaluationApproval(ApiModel):
+    model_config = ConfigDict(extra="forbid")
+
+    digest: EvaluationDigest

@@ -3,6 +3,7 @@ import repairBefore from '../../evaluations/qwen36-q4km/results/repair-bf16/scor
 import repairAfter from '../../evaluations/qwen36-q4km/results/repair-q4_k_m/scores.json';
 import rules from '../../evaluations/qwen36-q4km/results/rules.json';
 import run from '../../evaluations/qwen36-q4km/results/run-config.json';
+import type { EvaluationKind } from './api';
 
 interface Metric {
   name: string;
@@ -18,7 +19,7 @@ interface MetricGroup {
 }
 
 interface EvaluationReport {
-  id: string;
+  id: EvaluationKind;
   name: string;
   method: string;
   summary: string;

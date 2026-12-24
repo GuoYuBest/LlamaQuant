@@ -1,7 +1,6 @@
 import { apiErrorMessage, getModels, getWorkspace, type ModelCandidate, type ModelPage, type Workspace } from './api';
 import { bindDirectoryPicker } from './directory-picker';
 import { element } from './dom';
-import { renderSavedEvaluations } from './evaluation-tasks';
 import { bindFinetuningPanel } from './finetuning-panel';
 import { formatSize } from './format';
 import { bindTaskPanel } from './task-panel';
@@ -28,7 +27,6 @@ const workbenches = [
   { view: element('standalone-comparison-panel'), link: element<HTMLAnchorElement>('evaluation-link') },
   { view: element('finetuning-workbench'), link: element<HTMLAnchorElement>('finetuning-link') },
 ];
-const linkedComparison = element('comparison-panel');
 const workspaceEnvironment = element('workspace-environment');
 const chooseDirectory = bindDirectoryPicker();
 bindFinetuningPanel(chooseDirectory);
@@ -44,8 +42,7 @@ let selected: ModelCandidate | null = null;
 let busy = false;
 
 function showWorkbench(): void {
-  const linked = location.hash === `#${linkedComparison.id}`;
-  const hash = linked ? '#standalone-comparison-panel' : location.hash;
+  const hash = location.hash === '#comparison-panel' ? '#standalone-comparison-panel' : location.hash;
   const active = workbenches.find(({ link }) => link.hash === hash) ?? workbenches[0];
   for (const workbench of workbenches) {
     workbench.view.hidden = workbench !== active;
@@ -54,8 +51,7 @@ function showWorkbench(): void {
   }
   workspaceEnvironment.hidden = active.view.id === 'finetuning-workbench';
   document.title = `LlamaQuant · ${active.link.textContent}`;
-  if (linked && !linkedComparison.hidden) linkedComparison.scrollIntoView();
-  else window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
 }
 
 function showStatus(status: 'ready' | 'error', label: string): void {
@@ -269,7 +265,6 @@ nextPage.addEventListener('click', () => {
 });
 quantization.addEventListener('change', renderSelection);
 
-renderSavedEvaluations();
 window.addEventListener('hashchange', showWorkbench);
 showWorkbench();
 void loadInventory(1, true);

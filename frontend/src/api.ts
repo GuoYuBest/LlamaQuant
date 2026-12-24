@@ -102,6 +102,47 @@ export interface StartStandaloneComparisonRequest extends StartComparisonRequest
   outputPath: string;
 }
 
+export type EvaluationKind = 'extraction' | 'question-answering' | 'code-repair';
+export type EvaluationStatus = ComparisonStatus | 'REVIEW_REQUIRED';
+
+export interface StartEvaluationRequest {
+  requestId: string;
+  kind: EvaluationKind;
+  sampleName: string;
+  text: string;
+  sourcePath: string;
+  outputPath: string;
+  judgePath?: string;
+}
+
+export interface EvaluationSnapshot {
+  id: string;
+  kind: EvaluationKind;
+  status: EvaluationStatus;
+  phase: 'SOURCE' | 'OUTPUT' | 'JUDGE' | 'PATCH_TESTS' | null;
+  sampleName: string;
+  sourcePath: string;
+  outputPath: string;
+  judgePath: string | null;
+  caseCount: number;
+  completed: number;
+  total: number;
+  elapsedSeconds: number;
+  engineVersion: string;
+  result: {
+    rows: Array<{ label: string; source: string; output: string; change: string }>;
+    notes: string[];
+    cases: Array<{ id: string; source: string; output: string }>;
+  } | null;
+  error: { code: string; message: string } | null;
+}
+
+export interface EvaluationReview {
+  digest: string;
+  patches: Array<{ arm: 'source' | 'output'; caseId: string; diff: string }>;
+  notes: string[];
+}
+
 export class ApiError extends Error {
   constructor(message: string, readonly status: number, readonly code: string | null) {
     super(message);
@@ -173,30 +214,6 @@ export function controlTask(id: string, action: TaskAction): Promise<Task> {
   return requestJson(`/api/tasks/${encodeURIComponent(id)}/${action}`, { method: 'POST', headers: localHeaders });
 }
 
-function comparisonPath(taskId: string): string {
-  return `/api/tasks/${encodeURIComponent(taskId)}/comparison`;
-}
-
-export function getComparison(taskId: string, signal: AbortSignal): Promise<Comparison | null> {
-  return requestJson(comparisonPath(taskId), { signal });
-}
-
-export function startComparison(taskId: string, request: StartComparisonRequest): Promise<Comparison> {
-  return requestJson(comparisonPath(taskId), {
-    method: 'POST',
-    headers: { ...localHeaders, 'Content-Type': 'application/json' },
-    body: JSON.stringify(request),
-  });
-}
-
-export function cancelComparison(taskId: string, requestId: string): Promise<Comparison> {
-  return requestJson(`${comparisonPath(taskId)}/cancel`, {
-    method: 'POST',
-    headers: { ...localHeaders, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ requestId }),
-  });
-}
-
 export function getStandaloneComparison(signal: AbortSignal): Promise<Comparison | null> {
   return requestJson('/api/comparisons/current', { headers: localHeaders, signal });
 }
@@ -212,6 +229,42 @@ export function startStandaloneComparison(request: StartStandaloneComparisonRequ
 export function cancelStandaloneComparison(comparisonId: string): Promise<Comparison> {
   return requestJson(`/api/comparisons/${encodeURIComponent(comparisonId)}/cancel`, {
     method: 'POST', headers: localHeaders,
+  });
+}
+
+function evaluationPath(id: string): string {
+  return `/api/evaluations/${encodeURIComponent(id)}`;
+}
+
+export function getCurrentEvaluations(signal: AbortSignal): Promise<{ tasks: EvaluationSnapshot[] }> {
+  return requestJson('/api/evaluations/current', { headers: localHeaders, signal });
+}
+
+export function getEvaluation(id: string, signal: AbortSignal): Promise<EvaluationSnapshot> {
+  return requestJson(evaluationPath(id), { headers: localHeaders, signal });
+}
+
+export function startEvaluation(request: StartEvaluationRequest): Promise<EvaluationSnapshot> {
+  return requestJson('/api/evaluations', {
+    method: 'POST',
+    headers: { ...localHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+}
+
+export function cancelEvaluation(id: string): Promise<EvaluationSnapshot> {
+  return requestJson(`${evaluationPath(id)}/cancel`, { method: 'POST', headers: localHeaders });
+}
+
+export function getEvaluationReview(id: string, signal: AbortSignal): Promise<EvaluationReview> {
+  return requestJson(`${evaluationPath(id)}/review`, { headers: localHeaders, signal });
+}
+
+export function approveEvaluationReview(id: string, digest: string): Promise<EvaluationSnapshot> {
+  return requestJson(`${evaluationPath(id)}/review`, {
+    method: 'POST',
+    headers: { ...localHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ digest }),
   });
 }
 

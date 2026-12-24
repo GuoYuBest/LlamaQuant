@@ -324,7 +324,6 @@ select:disabled { color: var(--muted); background: var(--soft); }
 .task-heading { align-items: flex-start; }
 .task-content { padding: 19px 23px 22px; }
 .task-empty { color: var(--muted); }
-.artifact-actions { display: flex; align-items: center; gap: 12px; }
 .task-artifact + .task-log { margin-top: 16px; }
 
 .task-status {
@@ -344,7 +343,7 @@ select:disabled { color: var(--muted); background: var(--soft); }
   border-color: #cce5e3;
 }
 
-.task-status[data-status="PAUSED"], .task-status[data-status="CANCELLING"] {
+.task-status[data-status="PAUSED"], .task-status[data-status="CANCELLING"], .task-status[data-status="REVIEW_REQUIRED"] {
   color: #875323;
   background: #fcf3e5;
   border-color: #eedcc3;
@@ -388,8 +387,7 @@ select:disabled { color: var(--muted); background: var(--soft); }
 .comparison-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .comparison-meta, .comparison-file-name { overflow-wrap: anywhere; }
 .evaluation-panel .inline-error { margin: 10px 0 0; }
-.comparison-cancel, .comparison-input { margin-top: 10px; }
-.comparison-input summary { width: fit-content; color: var(--accent); font-weight: 650; cursor: pointer; }
+.comparison-cancel { margin-top: 10px; }
 .comparison-form { margin-top: 11px; }
 .comparison-form textarea { display: block; width: 100%; resize: vertical; font: inherit; }
 .comparison-form-actions { margin-top: 10px; }
@@ -451,14 +449,27 @@ dl.comparison-models { margin-top: 10px; }
 .evaluation-task[open] > .evaluation-summary { background: var(--soft); }
 .evaluation-summary:hover { background: var(--soft); }
 .evaluation-summary:focus-visible { outline-offset: -3px; }
-.evaluation-task + .evaluation-task, #saved-evaluation-tasks { border-top: 1px solid var(--line); }
+.evaluation-task + .evaluation-task, #evaluation-tasks { border-top: 1px solid var(--line); }
 .evaluation-task-name { flex: 1 1 auto; font-weight: 650; }
 .evaluation-task-method { color: var(--muted); font-size: 12px; }
-.evaluation-task-result { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.saved-evaluation-models { padding: 10px 23px; margin: 0; background: var(--soft); overflow-wrap: anywhere; }
-.saved-evaluation-models + .evaluation-task { border-top: 1px solid var(--line); }
 .evaluation-task-content { border-top: 1px solid var(--line); }
 .evaluation-task-content h3 { margin: 0 0 8px; font-size: 14px; line-height: 1.45; }
+.evaluation-current, .evaluation-review { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.evaluation-current progress { width: min(100%, 240px); height: 7px; accent-color: var(--accent-line); vertical-align: middle; }
+.evaluation-notes { padding-left: 18px; margin-top: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.evaluation-cases { overflow-wrap: anywhere; }
+.evaluation-patches pre {
+  max-height: 280px;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+  font: 12px/1.6 "Cascadia Mono", Consolas, monospace;
+}
+.evaluation-approval { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.evaluation-approval label { font-size: 13px; }
 .report-details { margin-top: 14px; }
 .report-details summary { color: var(--accent); font-size: 13px; cursor: pointer; }
 .report-details[open] { padding-bottom: 3px; }
@@ -623,5 +634,4 @@ dl.comparison-models { margin-top: 10px; }
   .workspace-nav { grid-row: 2; grid-column: 1 / -1; width: fit-content; }
   .workbench, .evaluation-overview, .environment-list { grid-template-columns: minmax(0, 1fr); }
   .inventory { min-height: auto; }
-  .artifact-actions { flex-wrap: wrap; }
 }

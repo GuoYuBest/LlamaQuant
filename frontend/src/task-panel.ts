@@ -4,6 +4,7 @@ import {
 } from './api';
 import { bindComparisonPanel, type StandaloneOptions } from './comparison-panel';
 import { element, showMessage } from './dom';
+import { bindEvaluationTasks } from './evaluation-tasks';
 import { formatElapsed, formatSize } from './format';
 
 const statusLabels: Record<TaskStatus, string> = {
@@ -59,8 +60,6 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
   };
   const artifact = element('task-artifact');
   const artifactLabel = element('task-artifact-label');
-  const evaluateArtifact = element('evaluate-artifact');
-  const linkedComparisonModel = element('linked-comparison-model');
   const taskError = element('task-error');
   const pollError = element('task-poll-error');
   const controlError = element('task-control-error');
@@ -80,8 +79,12 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
   let pendingStart = loadPendingStart();
   let receiptChecked = false;
   let controlUnconfirmed = false;
-  const comparison = bindComparisonPanel(render);
   const standaloneComparison = bindComparisonPanel(render, standaloneOptions);
+  const evaluations = bindEvaluationTasks(render, {
+    ...standaloneOptions,
+    getModelPair: standaloneComparison.getModelPair,
+    restoreModelPair: standaloneComparison.restoreModelPair,
+  });
 
   function rememberStart(request: StartTaskRequest | null): void {
     pendingStart = request ? { requestId: request.requestId, request } : null;
@@ -96,16 +99,18 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
 
   function render(): void {
     const active = task !== null && activeStatuses.has(task.status);
-    const taskComparisonBusy = comparison.busy();
-    const standaloneBusy = standaloneComparison.busy();
-    const comparisonBusy = taskComparisonBusy || standaloneBusy;
+    const evaluationBusy = evaluations.busy();
+    const pplBusy = standaloneComparison.busy();
+    const comparisonBusy = evaluationBusy || pplBusy;
     const retrying = pendingStart?.request && configuration && sameConfiguration(pendingStart.request, configuration);
     startButton.textContent = operation === 'start' ? '正在启动…' : retrying ? '重试启动' : '开始量化';
     startButton.disabled = Boolean(!configuration || !connected || active || comparisonBusy || operation || (pendingStart && !receiptChecked));
     const assessmentAvailable = connected && !active && !operation && (!pendingStart || receiptChecked);
-    comparison.setAvailable(assessmentAvailable && !standaloneBusy, standaloneBusy ? '独立模型评测正在运行。' : '');
-    const assessmentReason = active ? '当前量化任务结束后可开始评测。' : taskComparisonBusy ? '量化任务关联的评测正在运行。' : '';
-    standaloneComparison.setAvailable(assessmentAvailable && !taskComparisonBusy, assessmentReason);
+    const assessmentReason = active || operation ? '当前量化任务结束后可开始评测。' : '';
+    standaloneComparison.setAvailable(assessmentAvailable && !evaluationBusy,
+      assessmentReason || (evaluationBusy ? '当前评测结束后可开始困惑度评测。' : ''), evaluationBusy);
+    evaluations.setAvailable(assessmentAvailable && !pplBusy,
+      assessmentReason || (pplBusy ? '当前困惑度评测结束后可开始此任务。' : ''));
 
     let reason = blocked;
     if (operation === 'start') reason = '正在提交量化任务。';
@@ -122,7 +127,6 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
     taskEmpty.hidden = Boolean(task);
     details.hidden = !task;
     showMessage(taskModel, task ? `${task.modelName} · ${task.quantization}` : '');
-    showMessage(linkedComparisonModel, task?.status === 'SUCCEEDED' ? `${task.modelName} · ${task.quantization}` : '');
     if (!task) {
       taskEmpty.textContent = connected ? '启动量化后可在这里查看进度和日志。' : '正在读取后台任务。';
       return;
@@ -142,7 +146,6 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
     }
     artifactLabel.textContent = task.status === 'SUCCEEDED' ? '已生成产物' : '目标产物';
     artifact.textContent = task.outputPath || '—';
-    evaluateArtifact.hidden = task.status !== 'SUCCEEDED';
     showMessage(taskError, task.error ? `${task.error.message}（${task.error.code}）` : '');
 
     actions.hidden = !active || task.status === 'CANCELLING';
@@ -154,7 +157,6 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
   }
 
   function setTask(next: Task | null): void {
-    const previousComparisonTarget = task?.status === 'SUCCEEDED' ? task.id : null;
     if (task?.id !== next?.id) {
       cursor = 0;
       logComplete = false;
@@ -163,11 +165,6 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
       showMessage(controlError);
     }
     task = next;
-    const comparisonTarget = next?.status === 'SUCCEEDED' ? next.id : null;
-    comparison.setTask(comparisonTarget);
-    if (!previousComparisonTarget && comparisonTarget && location.hash === '#comparison-panel') {
-      element('comparison-panel').scrollIntoView();
-    }
   }
 
   async function updateLogs(snapshot: number): Promise<void> {
@@ -202,6 +199,7 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
     polling = true;
     const snapshot = revision;
     void standaloneComparison.refresh();
+    void evaluations.refresh();
 
     try {
       let { task: current } = await getCurrentTask();
@@ -233,7 +231,6 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
         showMessage(controlError);
       }
       render();
-      void comparison.refresh();
       await updateLogs(snapshot);
     } catch (error) {
       if (snapshot !== revision) return;

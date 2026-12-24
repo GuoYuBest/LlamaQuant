@@ -42,15 +42,21 @@ class Settings:
         return Path(executable).resolve() if executable else None
 
     def find_perplexity_executable(self, directory: str | None = None) -> Path | None:
+        return self._find_llama_executable("llama-perplexity.exe", directory)
+
+    def find_server_executable(self, directory: str | None = None) -> Path | None:
+        return self._find_llama_executable("llama-server.exe", directory)
+
+    def _find_llama_executable(self, filename: str, directory: str | None) -> Path | None:
         if directory:
-            candidate = Path(directory) / "llama-perplexity.exe"
+            candidate = Path(directory) / filename
             return candidate if candidate.is_file() else None
         quantizer = self.quantize_executable or self.find_quantize_executable()
         if quantizer is not None:
-            candidate = quantizer.with_name("llama-perplexity.exe")
+            candidate = quantizer.with_name(filename)
             if candidate.is_file():
                 return candidate
-        executable = shutil.which("llama-perplexity.exe")
+        executable = shutil.which(filename)
         return Path(executable).resolve() if executable else None
 
 

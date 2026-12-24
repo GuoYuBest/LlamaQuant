@@ -25,11 +25,16 @@ from .schemas import (
     ComparisonCancel,
     ComparisonSnapshot,
     ComparisonStart,
+    CurrentEvaluations,
     CurrentTask,
     DirectoryListing,
     Engine,
     ErrorDetail,
     ErrorResponse,
+    EvaluationApproval,
+    EvaluationReview,
+    EvaluationSnapshot,
+    EvaluationStart,
     Health,
     ModelPage,
     Pagination,
@@ -259,6 +264,36 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         comparison_id: RequestId, jobs: Annotated[Jobs, Depends(task_manager)],
     ) -> ComparisonSnapshot:
         return jobs.cancel_comparison(None, comparison_id)
+
+    @app.get("/api/evaluations/current", dependencies=[Depends(require_local_client)], responses=TASK_ERRORS)
+    def current_evaluations(jobs: Annotated[Jobs, Depends(task_manager)]) -> CurrentEvaluations:
+        return CurrentEvaluations(tasks=jobs.current_evaluations())
+
+    @app.post("/api/evaluations", status_code=202, dependencies=[Depends(require_local_client)], responses=TASK_ERRORS)
+    def start_evaluation(request: EvaluationStart, jobs: Annotated[Jobs, Depends(task_manager)]) -> EvaluationSnapshot:
+        executable = settings.find_server_executable(preferences.get().llama_directory)
+        return jobs.start_evaluation(request, executable)
+
+    @app.get("/api/evaluations/{evaluation_id}", dependencies=[Depends(require_local_client)], responses=TASK_ERRORS)
+    def get_evaluation(evaluation_id: RequestId, jobs: Annotated[Jobs, Depends(task_manager)]) -> EvaluationSnapshot:
+        return jobs.evaluation(evaluation_id)
+
+    @app.post("/api/evaluations/{evaluation_id}/cancel", dependencies=[Depends(require_local_client)], responses=TASK_ERRORS)
+    def cancel_evaluation(evaluation_id: RequestId, jobs: Annotated[Jobs, Depends(task_manager)]) -> EvaluationSnapshot:
+        return jobs.cancel_evaluation(evaluation_id)
+
+    @app.get("/api/evaluations/{evaluation_id}/review", dependencies=[Depends(require_local_client)], responses=TASK_ERRORS)
+    def evaluation_review(evaluation_id: RequestId, jobs: Annotated[Jobs, Depends(task_manager)]) -> EvaluationReview:
+        return jobs.evaluation_review(evaluation_id)
+
+    @app.post(
+        "/api/evaluations/{evaluation_id}/review", status_code=202,
+        dependencies=[Depends(require_local_client)], responses=TASK_ERRORS,
+    )
+    def approve_evaluation(
+        evaluation_id: RequestId, request: EvaluationApproval, jobs: Annotated[Jobs, Depends(task_manager)],
+    ) -> EvaluationSnapshot:
+        return jobs.approve_evaluation(evaluation_id, request.digest)
 
     @app.post("/api/tasks/{task_id}/{action}", dependencies=[Depends(require_local_client)], responses=TASK_ERRORS)
     def control_task(

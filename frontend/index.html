@@ -116,10 +116,7 @@
               <p id="task-control-error" class="inline-error" role="alert" hidden></p>
               <div class="field task-artifact">
                 <p class="field-label" id="task-artifact-label">目标产物</p>
-                <div class="artifact-actions">
-                  <p id="task-artifact" class="path output-path">—</p>
-                  <a id="evaluate-artifact" class="button button-primary" href="#comparison-panel" hidden>评测此产物</a>
-                </div>
+                <p id="task-artifact" class="path output-path">—</p>
               </div>
               <div class="field task-log">
                 <p class="field-label" id="task-log-label">量化日志</p>
@@ -134,7 +131,7 @@
       <section id="standalone-comparison-panel" aria-labelledby="evaluation-title" hidden>
         <div class="intro">
           <h1 id="evaluation-title">模型评测</h1>
-          <p>对比同一模型量化前后的质量和推理表现。</p>
+          <p>用同一套评测集比较两个 GGUF 模型。</p>
         </div>
 
         <div class="evaluation-overview">
@@ -142,7 +139,7 @@
             <div class="panel-heading">
               <div>
                 <h2 id="model-pair-title">对照模型</h2>
-                <p class="panel-hint">所选 GGUF 模型用于困惑度评测。</p>
+                <p class="panel-hint">下方四项评测共用这两个模型。</p>
               </div>
             </div>
             <div class="task-content" data-part="model-settings"></div>
@@ -152,7 +149,7 @@
             <div class="panel-heading"><h2 id="overview-title">模型与推理概览</h2></div>
             <div class="overview-content">
               <table class="comparison-results" aria-labelledby="overview-title">
-                <thead><tr><th scope="col">指标</th><th scope="col">量化前</th><th scope="col">量化后</th><th scope="col">变化</th></tr></thead>
+                <thead><tr><th scope="col">指标</th><th scope="col">模型 A</th><th scope="col">模型 B</th><th scope="col">变化</th></tr></thead>
                 <tbody>
                   <tr><th scope="row">GGUF 大小</th><td data-part="overview-source-size">待测</td><td data-part="overview-output-size">待测</td><td data-part="overview-size-change">—</td></tr>
                   <tr><th scope="row">CPU 生成速度</th><td>待测</td><td>待测</td><td>—</td></tr>
@@ -169,7 +166,7 @@
           <div class="panel-heading">
             <div>
               <h2 id="evaluation-tasks-title">评测任务</h2>
-              <p class="panel-hint">运行困惑度评测，或查看已保存的对照结果。</p>
+              <p class="panel-hint">展开任务，选择对应的评测集后开始评测。</p>
             </div>
           </div>
           <details id="standalone-ppl-task" class="evaluation-task" open>
@@ -180,20 +177,7 @@
             </summary>
             <div data-part="content" class="task-content evaluation-task-content"></div>
           </details>
-          <div id="saved-evaluation-tasks">
-            <p id="saved-evaluation-models" class="field-hint saved-evaluation-models"></p>
-          </div>
-        </section>
-
-        <section id="comparison-panel" class="panel evaluation-panel" aria-labelledby="comparison-title" hidden>
-          <div class="panel-heading task-heading">
-            <div>
-              <h2 id="comparison-title">量化任务关联评测</h2>
-              <p id="linked-comparison-model" class="panel-hint path"></p>
-            </div>
-            <p data-part="status" class="task-status" data-status="IDLE" role="status" hidden></p>
-          </div>
-          <div data-part="content" class="task-content"></div>
+          <div id="evaluation-tasks"></div>
         </section>
       </section>
 
@@ -316,11 +300,11 @@
       <p data-part="meta" class="field-hint comparison-meta" hidden></p>
       <dl data-part="evaluated-models" class="comparison-models" hidden>
         <div>
-          <dt>已评测的量化前模型</dt>
+          <dt>已评测的模型 A</dt>
           <dd data-part="evaluated-source" class="path"></dd>
         </div>
         <div>
-          <dt>已评测的量化后模型</dt>
+          <dt>已评测的模型 B</dt>
           <dd data-part="evaluated-output" class="path"></dd>
         </div>
       </dl>
@@ -329,8 +313,8 @@
         <thead>
           <tr>
             <th scope="col">指标</th>
-            <th scope="col">量化前</th>
-            <th scope="col">量化后</th>
+            <th scope="col">模型 A</th>
+            <th scope="col">模型 B</th>
             <th scope="col">变化</th>
           </tr>
         </thead>
@@ -359,54 +343,107 @@
       <p data-part="connection-message" class="field-hint" role="status" hidden></p>
       <p data-part="availability-message" class="field-hint" role="status" hidden></p>
       <button type="button" class="button button-danger comparison-cancel" data-part="cancel" hidden>取消评测</button>
-      <details data-part="input" class="comparison-input">
-        <summary data-part="input-label">添加评测文本</summary>
         <form data-part="form" class="comparison-form">
-          <div data-part="model-fields" class="comparison-models" hidden>
+          <div data-part="model-fields" class="comparison-models">
             <div class="field">
-              <label data-part="source-label" class="field-label">量化前模型</label>
+              <label data-part="source-label" class="field-label">模型 A</label>
               <div class="path-field">
                 <input data-part="source-path" class="path path-input" placeholder="输入 GGUF 完整路径" autocomplete="off" spellcheck="false" disabled />
-                <button type="button" data-part="browse-source" class="button" aria-label="浏览量化前模型" aria-haspopup="dialog">浏览</button>
+                <button type="button" data-part="browse-source" class="button" aria-label="浏览模型 A" aria-haspopup="dialog">浏览</button>
               </div>
             </div>
             <div class="field">
-              <label data-part="output-label" class="field-label">量化后模型</label>
+              <label data-part="output-label" class="field-label">模型 B</label>
               <div class="path-field">
                 <input data-part="output-path" class="path path-input" placeholder="输入 GGUF 完整路径" autocomplete="off" spellcheck="false" disabled />
-                <button type="button" data-part="browse-output" class="button" aria-label="浏览量化后模型" aria-haspopup="dialog">浏览</button>
+                <button type="button" data-part="browse-output" class="button" aria-label="浏览模型 B" aria-haspopup="dialog">浏览</button>
               </div>
             </div>
           </div>
-          <h3 data-part="dataset-title" class="dataset-title" hidden>评测集</h3>
+          <h3 class="dataset-title">评测集</h3>
           <label data-part="text-label" class="field-label">评测文本</label>
           <textarea data-part="text" class="path-input" rows="5" maxlength="262144" required spellcheck="false"
             placeholder="在此粘贴文本，或通过下方选择 UTF-8 文本文件"></textarea>
           <p data-part="sample-hint" class="field-hint">两次评测使用同一份文本。建议至少准备 1,024 token，最多评测 8 个 512 token 的片段。</p>
           <div class="comparison-form-actions">
-            <button type="button" class="button" data-part="choose-file">选择 .txt 文件</button>
+            <button type="button" class="button" data-part="choose-file">选择评测集</button>
             <input type="file" data-part="file" accept=".txt,text/plain" hidden />
             <p data-part="file-name" class="field-hint comparison-file-name" role="status" hidden></p>
             <button type="submit" class="button button-primary" data-part="start" disabled>开始评测</button>
           </div>
         </form>
-      </details>
     </template>
 
-    <template id="saved-evaluation-template">
+    <template id="evaluation-task-template">
       <details class="evaluation-task">
         <summary class="evaluation-summary">
           <span class="evaluation-task-name" data-part="name"></span>
           <span class="evaluation-task-method" data-part="method"></span>
-          <span class="evaluation-task-result" data-part="summary"></span>
-          <span class="task-status" data-status="SUCCEEDED">评测完成</span>
+          <span class="task-status" data-part="status" role="status" data-status="IDLE">待评测</span>
         </summary>
         <div class="task-content evaluation-task-content">
-          <dl class="report-counts" data-part="counts"></dl>
-          <table class="comparison-results" data-part="metrics">
-            <thead><tr><th scope="col">指标</th><th scope="col">BF16</th><th scope="col">Q4_K_M</th><th scope="col">变化</th></tr></thead>
-          </table>
-          <p class="field-hint" data-part="note"></p>
+          <form data-part="form" class="comparison-form">
+            <h3>评测集</h3>
+            <p data-part="dataset-hint" class="field-hint"></p>
+            <div class="field" data-part="judge-field" hidden>
+              <label class="field-label" data-part="judge-label">开放题裁判模型</label>
+              <div class="path-field">
+                <input data-part="judge-path" class="path path-input" placeholder="输入独立裁判的 GGUF 路径" autocomplete="off" spellcheck="false" />
+                <button type="button" class="button" data-part="browse-judge" aria-label="浏览裁判模型" aria-haspopup="dialog">浏览</button>
+              </div>
+              <p class="field-hint">开放题需要独立裁判。请选择与模型 A、B 都不同的 GGUF。</p>
+            </div>
+            <div class="comparison-form-actions">
+              <button type="button" class="button" data-part="choose-file">选择评测集</button>
+              <input type="file" data-part="file" accept=".jsonl,application/x-ndjson,application/jsonl,text/plain" hidden />
+              <p data-part="file-name" class="field-hint comparison-file-name" role="status" hidden></p>
+              <button type="submit" class="button button-primary" data-part="start" disabled>开始评测</button>
+            </div>
+          </form>
+          <p data-part="availability" class="field-hint" hidden></p>
+          <p data-part="operation-message" class="inline-error" role="status" hidden></p>
+          <p data-part="error" class="inline-error" role="alert" hidden></p>
+          <div class="evaluation-current" data-part="current" hidden>
+            <p data-part="metadata" class="field-hint comparison-meta"></p>
+            <p data-part="evaluated-models" class="field-hint comparison-meta"></p>
+            <p data-part="models-note" class="field-hint" hidden></p>
+            <p data-part="progress-note" class="field-hint"></p>
+            <progress data-part="progress" aria-label="评测进度" hidden></progress>
+            <button type="button" class="button button-danger comparison-cancel" data-part="cancel" hidden>取消评测</button>
+            <div class="evaluation-review" data-part="review" hidden>
+              <h3>补丁审阅</h3>
+              <button type="button" class="button" data-part="load-review">查看候选补丁</button>
+              <ul data-part="review-notes" class="evaluation-notes" hidden></ul>
+              <div data-part="patches" class="evaluation-patches"></div>
+              <div data-part="approval" class="evaluation-approval" hidden>
+                <label><input type="checkbox" data-part="reviewed" /> 我已审阅补丁，允许以当前 Windows 用户权限执行验收测试</label>
+                <button type="button" class="button button-primary" data-part="approve" disabled>开始验收测试</button>
+              </div>
+            </div>
+            <div data-part="result" hidden>
+              <table class="comparison-results" data-part="metrics">
+                <thead><tr><th scope="col">指标</th><th scope="col">模型 A</th><th scope="col">模型 B</th><th scope="col">变化</th></tr></thead>
+                <tbody data-part="metric-rows"></tbody>
+              </table>
+              <ul data-part="result-notes" class="evaluation-notes" hidden></ul>
+              <details class="report-details" data-part="case-details" hidden>
+                <summary>逐条结果</summary>
+                <table class="comparison-results evaluation-cases">
+                  <thead><tr><th scope="col">样例</th><th scope="col">模型 A</th><th scope="col">模型 B</th></tr></thead>
+                  <tbody data-part="case-rows"></tbody>
+                </table>
+              </details>
+            </div>
+          </div>
+          <details class="report-details" data-part="archive">
+            <summary data-part="archive-summary">查看已保存评测</summary>
+            <p class="field-hint comparison-meta" data-part="archive-models"></p>
+            <dl class="report-counts" data-part="counts"></dl>
+            <table class="comparison-results" data-part="archive-metrics">
+              <thead><tr><th scope="col">指标</th><th scope="col">BF16</th><th scope="col">Q4_K_M</th><th scope="col">变化</th></tr></thead>
+            </table>
+            <p class="field-hint" data-part="archive-note"></p>
+          </details>
         </div>
       </details>
     </template>

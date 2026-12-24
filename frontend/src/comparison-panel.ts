@@ -1,7 +1,7 @@
 import {
-  cancelComparison, cancelStandaloneComparison, getComparison, getStandaloneComparison, isRejected,
-  startComparison, startStandaloneComparison, taskRequestError, type Comparison, type ComparisonStatus,
-  type StartComparisonRequest, type StartStandaloneComparisonRequest,
+  cancelStandaloneComparison, getStandaloneComparison, isRejected,
+  startStandaloneComparison, taskRequestError, type Comparison, type ComparisonStatus,
+  type StartStandaloneComparisonRequest,
 } from './api';
 import type { DirectoryPicker } from './directory-picker';
 import { element, showMessage } from './dom';
@@ -11,8 +11,10 @@ const comparisonLabels: Record<ComparisonStatus, string> = {
   RUNNING: '评测中', CANCELLING: '取消中', SUCCEEDED: '评测完成',
   FAILED: '评测失败', CANCELLED: '已取消', INTERRUPTED: '已中断',
 };
-const phaseLabels = { SOURCE: '正在评测量化前模型', OUTPUT: '正在评测量化后模型' };
+const phaseLabels = { SOURCE: '正在评测模型 A', OUTPUT: '正在评测模型 B' };
 const maxTextLength = 262144;
+const pendingKey = 'llamaquant.pending-standalone-comparison';
+const modelsKey = 'llamaquant.evaluation-models';
 const pplNumber = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 });
 const pplDifference = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero', maximumFractionDigits: 6 });
 const percent = new Intl.NumberFormat('zh-CN', {
@@ -20,7 +22,6 @@ const percent = new Intl.NumberFormat('zh-CN', {
 });
 
 interface PendingComparison {
-  taskId: string;
   requestId: string;
   fingerprint: string;
 }
@@ -30,10 +31,10 @@ export interface StandaloneOptions {
   getDirectories: () => { source: string | null; output: string | null };
 }
 
-function loadPending(pendingKey: string): PendingComparison | null {
+function loadPending(): PendingComparison | null {
   try {
     const saved = JSON.parse(sessionStorage.getItem(pendingKey) ?? 'null') as Partial<PendingComparison> | null;
-    if (saved && typeof saved.taskId === 'string' && typeof saved.requestId === 'string' &&
+    if (saved && typeof saved.requestId === 'string' &&
         typeof saved.fingerprint === 'string') return saved as PendingComparison;
   } catch {
     // Retry information is optional when storage is unavailable.
@@ -41,15 +42,14 @@ function loadPending(pendingKey: string): PendingComparison | null {
   return null;
 }
 
-async function fingerprint(sample: Omit<StartComparisonRequest, 'requestId'>): Promise<string> {
+async function fingerprint(sample: Omit<StartStandaloneComparisonRequest, 'requestId'>): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(sample)));
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-export function bindComparisonPanel(onChanged: () => void, standalone?: StandaloneOptions) {
-  const panel = element(standalone ? 'standalone-comparison-panel' : 'comparison-panel');
-  const controls = standalone ? element('standalone-ppl-task') : panel;
-  const pendingKey = standalone ? 'llamaquant.pending-standalone-comparison' : 'llamaquant.pending-comparison';
+export function bindComparisonPanel(onChanged: () => void, options: StandaloneOptions) {
+  const panel = element('standalone-comparison-panel');
+  const controls = element('standalone-ppl-task');
 
   function part<T extends HTMLElement = HTMLElement>(name: string, root = controls): T {
     const found = root.querySelector<T>(`[data-part="${name}"]`);
@@ -78,8 +78,6 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
   const operationMessage = part('operation-message');
   const connectionMessage = part('connection-message');
   const availabilityMessage = part('availability-message');
-  const submission = part<HTMLDetailsElement>('input');
-  const submissionLabel = part('input-label');
   const form = part<HTMLFormElement>('form');
   const sourcePath = part<HTMLInputElement>('source-path');
   const outputPath = part<HTMLInputElement>('output-path');
@@ -93,41 +91,43 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
   const cancelButton = part<HTMLButtonElement>('cancel');
 
   const hint = part('sample-hint');
-  const overview = standalone ? {
+  const overview = {
     sourceSize: part('overview-source-size', panel),
     outputSize: part('overview-output-size', panel),
     sizeChange: part('overview-size-change', panel),
     note: part('overview-note', panel),
-  } : null;
+  };
   hint.id = `${panel.id}-sample-hint`;
   textInput.id = `${panel.id}-text`;
   part<HTMLLabelElement>('text-label').htmlFor = textInput.id;
   textInput.setAttribute('aria-describedby', hint.id);
-  results.setAttribute('aria-labelledby', standalone ? 'ppl-title' : 'comparison-title');
-  if (standalone) {
-    const fields = part('model-fields');
-    form.id = 'standalone-ppl-form';
-    for (const [label, input] of [['source', sourcePath], ['output', outputPath]] as const) {
-      input.id = `${panel.id}-${label}`;
-      input.required = true;
-      input.setAttribute('form', form.id);
-      part<HTMLLabelElement>(`${label}-label`).htmlFor = input.id;
+  results.setAttribute('aria-labelledby', 'ppl-title');
+  for (const [label, input] of [['source', sourcePath], ['output', outputPath]] as const) {
+    input.id = `${panel.id}-${label}`;
+    part<HTMLLabelElement>(`${label}-label`).htmlFor = input.id;
+  }
+  part('model-settings', panel).append(part('model-fields'));
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(modelsKey) ?? 'null') as { sourcePath?: unknown; outputPath?: unknown } | null;
+    if (typeof stored?.sourcePath === 'string' && typeof stored.outputPath === 'string') {
+      sourcePath.value = stored.sourcePath;
+      outputPath.value = stored.outputPath;
     }
-    part('model-settings', panel).append(fields);
-    fields.hidden = false;
-    part('dataset-title').hidden = false;
-    submission.replaceWith(form);
+  } catch {
+    // The last PPL run can still supply a model pair when storage is unavailable.
   }
 
-  let targetId = standalone ? 'standalone' : null;
   let available = false;
   let availabilityReason = '';
+  let modelsLocked = false;
+  let modelsEdited = Boolean(sourcePath.value || outputPath.value);
   let loaded = false;
   let current: Comparison | null = null;
   let request: AbortController | null = null;
   let revision = 0;
   let operation: 'start' | 'cancel' | null = null;
-  let pending = loadPending(pendingKey);
+  let pending = loadPending();
+  let unconfirmedStart = Boolean(pending);
   let sampleName: string | undefined;
   let readingFile = false;
   let unconfirmedCancel = false;
@@ -143,16 +143,23 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
   }
 
   function busy(): boolean {
-    return operation !== null || current?.status === 'RUNNING' || current?.status === 'CANCELLING';
+    return operation !== null || unconfirmedStart || current?.status === 'RUNNING' || current?.status === 'CANCELLING';
+  }
+
+  function getModelPair(): { sourcePath: string; outputPath: string } {
+    return { sourcePath: sourcePath.value.trim(), outputPath: outputPath.value.trim() };
+  }
+
+  function restoreModelPair(pair: { sourcePath: string; outputPath: string }): void {
+    if (modelsEdited || sourcePath.value || outputPath.value) return;
+    sourcePath.value = pair.sourcePath;
+    outputPath.value = pair.outputPath;
   }
 
   function render(): void {
-    if (!standalone) panel.hidden = !targetId;
-    if (!targetId) return;
-
     const metrics = current?.metrics;
     const label = current?.status === 'RUNNING' && current.phase
-      ? phaseLabels[current.phase] : current ? comparisonLabels[current.status] : standalone ? '待评测' : '';
+      ? phaseLabels[current.phase] : current ? comparisonLabels[current.status] : '待评测';
     showMessage(status, label);
     status.dataset.status = current?.status ?? 'IDLE';
     showMessage(metadata, current ? [
@@ -162,19 +169,16 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
       current.engineVersion,
     ].filter(Boolean).join(' · ') : '');
     metadata.title = current?.textSha256 ? `文本 SHA-256 ${current.textSha256}` : '';
-    evaluatedModels.hidden = !standalone || !current?.sourcePath || !current?.outputPath;
+    evaluatedModels.hidden = !current?.sourcePath || !current?.outputPath;
     evaluatedSource.textContent = current?.sourcePath ?? '';
     evaluatedOutput.textContent = current?.outputPath ?? '';
     const sameModelPair = current?.sourcePath === sourcePath.value.trim() && current?.outputPath === outputPath.value.trim();
-    let sourceMessage = '';
-    if (standalone && metrics && !sameModelPair) sourceMessage = '下方为上次模型组合的结果，当前模型组合待评测。';
-    else if (!standalone && metrics && !current?.sourceVerified) sourceMessage = '历史任务缺少源文件记录，本次以当前源文件为基线。';
-    showMessage(sourceNote, sourceMessage);
+    showMessage(sourceNote, metrics && !sameModelPair ? '下方为上次模型组合的结果，当前模型组合待评测。' : '');
     showMessage(runError, current?.error ? `${current.error.message}（${current.error.code}）` : '');
     showMessage(availabilityMessage, availabilityReason);
 
     results.hidden = !metrics;
-    reportDetails.hidden = !standalone || !metrics;
+    reportDetails.hidden = !metrics;
     const digest = current?.textSha256;
     showMessage(sampleFingerprint, digest ? `文本 SHA-256 ${digest.slice(0, 8)}…` : '');
     sampleFingerprint.title = digest ?? '';
@@ -182,33 +186,28 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
       sourcePpl.textContent = pplNumber.format(metrics.sourcePpl);
       outputPpl.textContent = pplNumber.format(metrics.outputPpl);
       const change = percent.format(metrics.pplChangePercent / 100);
-      pplChange.textContent = standalone ? `${pplDifference.format(metrics.outputPpl - metrics.sourcePpl)} (${change})` : change;
+      pplChange.textContent = `${pplDifference.format(metrics.outputPpl - metrics.sourcePpl)} (${change})`;
       sourceSize.textContent = formatSize(metrics.sourceBytes);
       outputSize.textContent = formatSize(metrics.outputBytes);
       sizeChange.textContent = percent.format(metrics.outputBytes / metrics.sourceBytes - 1);
     }
-    sizeRow.hidden = Boolean(standalone && sameModelPair);
-    if (overview) {
-      const measured = metrics && sameModelPair;
-      overview.sourceSize.textContent = measured ? sourceSize.textContent : '待测';
-      overview.outputSize.textContent = measured ? outputSize.textContent : '待测';
-      overview.sizeChange.textContent = measured ? sizeChange.textContent : '—';
-      overview.note.textContent = measured ? 'GGUF 大小来自最近一次 PPL 评测记录。推理指标待接入。'
-        : 'GGUF 大小随 PPL 评测记录显示。推理指标待接入。';
-    }
+    sizeRow.hidden = sameModelPair;
+    const measured = metrics && sameModelPair;
+    overview.sourceSize.textContent = measured ? sourceSize.textContent : '待测';
+    overview.outputSize.textContent = measured ? outputSize.textContent : '待测';
+    overview.sizeChange.textContent = measured ? sizeChange.textContent : '—';
+    overview.note.textContent = measured ? 'GGUF 大小来自最近一次 PPL 评测记录。推理指标待接入。'
+      : 'GGUF 大小随 PPL 评测记录显示。推理指标待接入。';
 
     cancelButton.hidden = current?.status !== 'RUNNING';
     cancelButton.disabled = !available || operation !== null;
     cancelButton.textContent = operation === 'cancel' ? '正在取消…' : '取消评测';
     const assessing = current?.status === 'RUNNING' || current?.status === 'CANCELLING';
-    if (standalone) form.hidden = assessing;
-    else submission.hidden = assessing;
-    submissionLabel.textContent = current ? '更换评测文本或重新评测' : '添加评测文本';
-    textInput.disabled = operation !== null || readingFile;
+    textInput.disabled = assessing || operation !== null || readingFile;
     chooseFile.disabled = textInput.disabled;
-    sourcePath.disabled = outputPath.disabled = !standalone || assessing || operation !== null;
-    browseSource.disabled = browseOutput.disabled = assessing || operation !== null;
-    const missingModel = standalone && (!sourcePath.value.trim() || !outputPath.value.trim());
+    sourcePath.disabled = outputPath.disabled = modelsLocked || assessing || operation !== null;
+    browseSource.disabled = browseOutput.disabled = sourcePath.disabled;
+    const missingModel = !sourcePath.value.trim() || !outputPath.value.trim();
     startButton.disabled = !loaded || !available || busy() || readingFile || !textInput.value.trim() || !!missingModel;
     startButton.textContent = operation === 'start' ? '正在启动…' : '开始评测';
     showMessage(fileName, sampleName);
@@ -219,52 +218,32 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
     onChanged();
   }
 
-  function setTask(next: string | null): void {
-    if (targetId === next) return;
-    targetId = next;
-    revision += 1;
-    request?.abort();
-    request = null;
-    operation = null;
-    readingFile = false;
-    loaded = false;
-    current = null;
-    unconfirmedCancel = false;
-    submission.open = false;
-    showMessage(operationMessage);
-    showMessage(connectionMessage);
-    render();
-  }
-
-  function setAvailable(next: boolean, reason = ''): void {
-    if (available === next && availabilityReason === reason) return;
+  function setAvailable(next: boolean, reason = '', lockModels = false): void {
+    if (available === next && availabilityReason === reason && modelsLocked === lockModels) return;
     available = next;
     availabilityReason = reason;
+    modelsLocked = lockModels;
     render();
   }
 
   async function refresh(): Promise<void> {
-    if (!targetId || request || operation) return;
-    const target = targetId;
+    if (request || operation) return;
     const controller = new AbortController();
     request = controller;
     try {
-      const snapshot = standalone
-        ? await getStandaloneComparison(controller.signal)
-        : await getComparison(target, controller.signal);
+      const snapshot = await getStandaloneComparison(controller.signal);
       if (controller.signal.aborted) return;
-      if (pending?.taskId === target && pending.requestId === snapshot?.id) {
+      if (pending && pending.requestId === snapshot?.id) {
         rememberPending(null);
-        submission.open = false;
         showMessage(operationMessage);
       }
+      unconfirmedStart = false;
       if (unconfirmedCancel) {
         unconfirmedCancel = false;
         showMessage(operationMessage);
       }
-      if (standalone && !current && snapshot && !sourcePath.value && !outputPath.value) {
-        sourcePath.value = snapshot.sourcePath ?? '';
-        outputPath.value = snapshot.outputPath ?? '';
+      if (snapshot?.sourcePath && snapshot.outputPath) {
+        restoreModelPair({ sourcePath: snapshot.sourcePath, outputPath: snapshot.outputPath });
       }
       current = snapshot;
       loaded = true;
@@ -281,12 +260,8 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
   }
 
   async function submit(): Promise<void> {
-    if (!targetId || startButton.disabled) return;
-    const target = targetId;
-    const sample = { text: textInput.value, sampleName };
-    const standaloneSample: Omit<StartStandaloneComparisonRequest, 'requestId'> | null = standalone
-      ? { ...sample, sourcePath: sourcePath.value.trim(), outputPath: outputPath.value.trim() }
-      : null;
+    if (startButton.disabled) return;
+    const sample = { text: textInput.value, sampleName, ...getModelPair() };
     if (sample.text.length > maxTextLength) {
       showMessage(operationMessage, '评测文本最多可输入 262,144 个字符。');
       return;
@@ -299,21 +274,19 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
     update();
     let submitted = false;
     try {
-      const digest = await fingerprint(standaloneSample ?? sample);
+      const digest = await fingerprint(sample);
       if (attempt !== revision) return;
-      const requestId = pending?.taskId === target && pending.fingerprint === digest ? pending.requestId : crypto.randomUUID();
-      rememberPending({ taskId: target, requestId, fingerprint: digest });
+      const requestId = pending?.fingerprint === digest ? pending.requestId : crypto.randomUUID();
+      rememberPending({ requestId, fingerprint: digest });
       submitted = true;
-      const snapshot = standaloneSample
-        ? await startStandaloneComparison({ ...standaloneSample, requestId })
-        : await startComparison(target, { ...sample, requestId });
+      const snapshot = await startStandaloneComparison({ ...sample, requestId });
       if (attempt !== revision) return;
       current = snapshot;
       rememberPending(null);
-      submission.open = false;
     } catch (error) {
       if (attempt !== revision) return;
       if (submitted && !isRejected(error)) {
+        unconfirmedStart = true;
         loaded = false;
         showMessage(operationMessage, '尚未确认启动结果。正在读取评测状态，使用相同设置重试会沿用本次请求。');
       } else {
@@ -330,8 +303,7 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
   }
 
   async function cancel(): Promise<void> {
-    if (!targetId || !current || current.status !== 'RUNNING' || cancelButton.disabled) return;
-    const target = targetId;
+    if (!current || current.status !== 'RUNNING' || cancelButton.disabled) return;
     const comparisonId = current.id;
     const attempt = ++revision;
     request?.abort();
@@ -341,9 +313,7 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
     showMessage(operationMessage);
     update();
     try {
-      const snapshot = standalone
-        ? await cancelStandaloneComparison(comparisonId)
-        : await cancelComparison(target, comparisonId);
+      const snapshot = await cancelStandaloneComparison(comparisonId);
       if (attempt === revision) current = snapshot;
     } catch (error) {
       if (attempt !== revision) return;
@@ -397,16 +367,23 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
     sampleName = undefined;
     render();
   });
-  if (standalone) {
-    sourcePath.addEventListener('input', render);
-    outputPath.addEventListener('input', render);
-    browseSource.addEventListener('click', () => {
-      standalone.browseFile(sourcePath, { initialDirectory: standalone.getDirectories().source });
-    });
-    browseOutput.addEventListener('click', () => {
-      standalone.browseFile(outputPath, { initialDirectory: standalone.getDirectories().output });
-    });
+  function modelInputChanged(): void {
+    modelsEdited = true;
+    try {
+      sessionStorage.setItem(modelsKey, JSON.stringify(getModelPair()));
+    } catch {
+      // Keep using the current selection in this page.
+    }
+    update();
   }
+  sourcePath.addEventListener('input', modelInputChanged);
+  outputPath.addEventListener('input', modelInputChanged);
+  browseSource.addEventListener('click', () => {
+    options.browseFile(sourcePath, { initialDirectory: options.getDirectories().source });
+  });
+  browseOutput.addEventListener('click', () => {
+    options.browseFile(outputPath, { initialDirectory: options.getDirectories().output });
+  });
   form.addEventListener('submit', event => {
     event.preventDefault();
     void submit();
@@ -414,5 +391,5 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
   cancelButton.addEventListener('click', () => { void cancel(); });
   render();
 
-  return { setTask, setAvailable, refresh, busy };
+  return { setAvailable, refresh, busy, getModelPair, restoreModelPair };
 }

@@ -97,11 +97,6 @@ export interface StartComparisonRequest {
   sampleName?: string;
 }
 
-export interface StartStandaloneComparisonRequest extends StartComparisonRequest {
-  sourcePath: string;
-  outputPath: string;
-}
-
 export type EvaluationKind = 'extraction' | 'question-answering' | 'code-repair';
 export type EvaluationStatus = ComparisonStatus | 'REVIEW_REQUIRED';
 
@@ -214,22 +209,32 @@ export function controlTask(id: string, action: TaskAction): Promise<Task> {
   return requestJson(`/api/tasks/${encodeURIComponent(id)}/${action}`, { method: 'POST', headers: localHeaders });
 }
 
-export function getStandaloneComparison(signal: AbortSignal): Promise<Comparison | null> {
-  return requestJson('/api/comparisons/current', { headers: localHeaders, signal });
+function comparisonPath(taskId: string): string {
+  return `/api/tasks/${encodeURIComponent(taskId)}/comparison`;
 }
 
-export function startStandaloneComparison(request: StartStandaloneComparisonRequest): Promise<Comparison> {
-  return requestJson('/api/comparisons', {
+export function getComparison(taskId: string, signal: AbortSignal): Promise<Comparison | null> {
+  return requestJson(comparisonPath(taskId), { signal });
+}
+
+export function startComparison(taskId: string, request: StartComparisonRequest): Promise<Comparison> {
+  return requestJson(comparisonPath(taskId), {
     method: 'POST',
     headers: { ...localHeaders, 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
   });
 }
 
-export function cancelStandaloneComparison(comparisonId: string): Promise<Comparison> {
-  return requestJson(`/api/comparisons/${encodeURIComponent(comparisonId)}/cancel`, {
-    method: 'POST', headers: localHeaders,
+export function cancelComparison(taskId: string, requestId: string): Promise<Comparison> {
+  return requestJson(`${comparisonPath(taskId)}/cancel`, {
+    method: 'POST',
+    headers: { ...localHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requestId }),
   });
+}
+
+export function getStandaloneComparison(): Promise<Comparison | null> {
+  return requestJson('/api/comparisons/current', { headers: localHeaders });
 }
 
 function evaluationPath(id: string): string {

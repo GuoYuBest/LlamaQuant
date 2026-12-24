@@ -27,6 +27,7 @@ const workbenches = [
   { view: element('standalone-comparison-panel'), link: element<HTMLAnchorElement>('evaluation-link') },
   { view: element('finetuning-workbench'), link: element<HTMLAnchorElement>('finetuning-link') },
 ];
+const comparisonAnchor = element<HTMLDetailsElement>('comparison-panel');
 const workspaceEnvironment = element('workspace-environment');
 const chooseDirectory = bindDirectoryPicker();
 bindFinetuningPanel(chooseDirectory);
@@ -42,8 +43,7 @@ let selected: ModelCandidate | null = null;
 let busy = false;
 
 function showWorkbench(): void {
-  const hash = location.hash === '#comparison-panel' ? '#standalone-comparison-panel' : location.hash;
-  const active = workbenches.find(({ link }) => link.hash === hash) ?? workbenches[0];
+  const active = workbenches.find(({ link }) => link.hash === location.hash) ?? workbenches[0];
   for (const workbench of workbenches) {
     workbench.view.hidden = workbench !== active;
     if (workbench === active) workbench.link.setAttribute('aria-current', 'page');
@@ -51,7 +51,12 @@ function showWorkbench(): void {
   }
   workspaceEnvironment.hidden = active.view.id === 'finetuning-workbench';
   document.title = `LlamaQuant · ${active.link.textContent}`;
-  window.scrollTo(0, 0);
+  if (location.hash === '#comparison-panel' && !comparisonAnchor.hidden) {
+    comparisonAnchor.open = true;
+    comparisonAnchor.scrollIntoView();
+  } else {
+    window.scrollTo(0, 0);
+  }
 }
 
 function showStatus(status: 'ready' | 'error', label: string): void {

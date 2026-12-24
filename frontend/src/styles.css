@@ -324,7 +324,7 @@ select:disabled { color: var(--muted); background: var(--soft); }
 .task-heading { align-items: flex-start; }
 .task-content { padding: 19px 23px 22px; }
 .task-empty { color: var(--muted); }
-.task-artifact + .task-log { margin-top: 16px; }
+.task-artifact + .task-log, .quantization-ppl + .task-log { margin-top: 16px; }
 
 .task-status {
   flex-shrink: 0;
@@ -386,7 +386,7 @@ select:disabled { color: var(--muted); background: var(--soft); }
 
 .comparison-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .comparison-meta, .comparison-file-name { overflow-wrap: anywhere; }
-.evaluation-panel .inline-error { margin: 10px 0 0; }
+.evaluation-panel .inline-error, .quantization-ppl .inline-error { margin: 10px 0 0; }
 .comparison-cancel { margin-top: 10px; }
 .comparison-form { margin-top: 11px; }
 .comparison-form textarea { display: block; width: 100%; resize: vertical; font: inherit; }
@@ -454,6 +454,7 @@ dl.comparison-models { margin-top: 10px; }
 .evaluation-task-method { color: var(--muted); font-size: 12px; }
 .evaluation-task-content { border-top: 1px solid var(--line); }
 .evaluation-task-content h3 { margin: 0 0 8px; font-size: 14px; line-height: 1.45; }
+.quantization-ppl { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .evaluation-current, .evaluation-review { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .evaluation-current progress { width: min(100%, 240px); height: 7px; accent-color: var(--accent-line); vertical-align: middle; }
 .evaluation-notes { padding-left: 18px; margin-top: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }

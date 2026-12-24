@@ -2,8 +2,9 @@ import {
   ApiError, controlTask, getCurrentTask, getTask, getTaskLogs, isRejected, startTask, taskRequestError,
   type StartTaskRequest, type Task, type TaskAction, type TaskConfiguration, type TaskStatus,
 } from './api';
-import { bindComparisonPanel, type StandaloneOptions } from './comparison-panel';
+import { bindComparisonPanel } from './comparison-panel';
 import { element, showMessage } from './dom';
+import { bindEvaluationModels, type ModelPairOptions } from './evaluation-models';
 import { bindEvaluationTasks } from './evaluation-tasks';
 import { formatElapsed, formatSize } from './format';
 
@@ -42,7 +43,7 @@ function sameConfiguration(a: TaskConfiguration, b: TaskConfiguration): boolean 
     a.outputDirectory === b.outputDirectory && a.enginePath === b.enginePath && a.quantization === b.quantization;
 }
 
-export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: TaskConfiguration | null, reason?: string) => void {
+export function bindTaskPanel(modelPairOptions: ModelPairOptions): (values: TaskConfiguration | null, reason?: string) => void {
   const startButton = element<HTMLButtonElement>('start-quantization');
   const startNote = element('execution-note');
   const startError = element('start-error');
@@ -79,11 +80,12 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
   let pendingStart = loadPendingStart();
   let receiptChecked = false;
   let controlUnconfirmed = false;
-  const standaloneComparison = bindComparisonPanel(render, standaloneOptions);
+  const comparison = bindComparisonPanel(render);
+  const models = bindEvaluationModels(render, modelPairOptions);
   const evaluations = bindEvaluationTasks(render, {
-    ...standaloneOptions,
-    getModelPair: standaloneComparison.getModelPair,
-    restoreModelPair: standaloneComparison.restoreModelPair,
+    ...modelPairOptions,
+    getModelPair: models.getModelPair,
+    restoreModelPair: models.restoreModelPair,
   });
 
   function rememberStart(request: StartTaskRequest | null): void {
@@ -100,15 +102,17 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
   function render(): void {
     const active = task !== null && activeStatuses.has(task.status);
     const evaluationBusy = evaluations.busy();
-    const pplBusy = standaloneComparison.busy();
+    const legacyPplBusy = models.busy();
+    const pplBusy = comparison.busy() || legacyPplBusy;
     const comparisonBusy = evaluationBusy || pplBusy;
     const retrying = pendingStart?.request && configuration && sameConfiguration(pendingStart.request, configuration);
     startButton.textContent = operation === 'start' ? '正在启动…' : retrying ? '重试启动' : '开始量化';
     startButton.disabled = Boolean(!configuration || !connected || active || comparisonBusy || operation || (pendingStart && !receiptChecked));
     const assessmentAvailable = connected && !active && !operation && (!pendingStart || receiptChecked);
     const assessmentReason = active || operation ? '当前量化任务结束后可开始评测。' : '';
-    standaloneComparison.setAvailable(assessmentAvailable && !evaluationBusy,
-      assessmentReason || (evaluationBusy ? '当前评测结束后可开始困惑度评测。' : ''), evaluationBusy);
+    comparison.setAvailable(assessmentAvailable && !evaluationBusy && !legacyPplBusy,
+      assessmentReason || (evaluationBusy || legacyPplBusy ? '当前评测结束后可开始困惑度评测。' : ''));
+    models.setLocked(evaluationBusy);
     evaluations.setAvailable(assessmentAvailable && !pplBusy,
       assessmentReason || (pplBusy ? '当前困惑度评测结束后可开始此任务。' : ''));
 
@@ -165,6 +169,7 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
       showMessage(controlError);
     }
     task = next;
+    comparison.setTask(next?.status === 'SUCCEEDED' ? next : null);
   }
 
   async function updateLogs(snapshot: number): Promise<void> {
@@ -198,7 +203,7 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
     if (polling || operation) return;
     polling = true;
     const snapshot = revision;
-    void standaloneComparison.refresh();
+    void models.refresh();
     void evaluations.refresh();
 
     try {
@@ -225,6 +230,7 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
       }
       connected = true;
       setTask(current);
+      void comparison.refresh();
       showMessage(pollError);
       if (controlUnconfirmed) {
         controlUnconfirmed = false;

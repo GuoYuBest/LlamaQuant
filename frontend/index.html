@@ -118,6 +118,14 @@
                 <p class="field-label" id="task-artifact-label">目标产物</p>
                 <p id="task-artifact" class="path output-path">—</p>
               </div>
+              <details id="comparison-panel" class="evaluation-task quantization-ppl" hidden>
+                <summary class="evaluation-summary">
+                  <span class="evaluation-task-name" id="ppl-title">困惑度（PPL）</span>
+                  <span class="evaluation-task-method">本次量化前后</span>
+                  <span data-part="status" class="task-status" data-status="IDLE" role="status" hidden></span>
+                </summary>
+                <div data-part="content" class="task-content evaluation-task-content"></div>
+              </details>
               <div class="field task-log">
                 <p class="field-label" id="task-log-label">量化日志</p>
                 <p id="task-log-error" class="inline-error" role="status" hidden></p>
@@ -139,10 +147,27 @@
             <div class="panel-heading">
               <div>
                 <h2 id="model-pair-title">对照模型</h2>
-                <p class="panel-hint">下方四项评测共用这两个模型。</p>
+                <p class="panel-hint">下方三项评测共用这两个模型。</p>
               </div>
             </div>
-            <div class="task-content" data-part="model-settings"></div>
+            <div class="task-content" data-part="model-settings">
+              <div data-part="model-fields" class="comparison-models">
+                <div class="field">
+                  <label for="evaluation-source-path" data-part="source-label" class="field-label">模型 A</label>
+                  <div class="path-field">
+                    <input id="evaluation-source-path" data-part="source-path" class="path path-input" placeholder="输入 GGUF 完整路径" autocomplete="off" spellcheck="false" disabled />
+                    <button type="button" data-part="browse-source" class="button" aria-label="浏览模型 A" aria-haspopup="dialog">浏览</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="evaluation-output-path" data-part="output-label" class="field-label">模型 B</label>
+                  <div class="path-field">
+                    <input id="evaluation-output-path" data-part="output-path" class="path path-input" placeholder="输入 GGUF 完整路径" autocomplete="off" spellcheck="false" disabled />
+                    <button type="button" data-part="browse-output" class="button" aria-label="浏览模型 B" aria-haspopup="dialog">浏览</button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </section>
 
           <section class="panel" aria-labelledby="overview-title">
@@ -157,7 +182,7 @@
                   <tr><th scope="row">推理峰值内存</th><td>待测</td><td>待测</td><td>—</td></tr>
                 </tbody>
               </table>
-              <p class="field-hint" data-part="overview-note">GGUF 大小随 PPL 评测记录显示。推理指标待接入。</p>
+              <p class="field-hint" data-part="overview-note">选择与历史评测记录一致的模型时显示 GGUF 大小。</p>
             </div>
           </section>
         </div>
@@ -169,14 +194,6 @@
               <p class="panel-hint">展开任务，选择对应的评测集后开始评测。</p>
             </div>
           </div>
-          <details id="standalone-ppl-task" class="evaluation-task" open>
-            <summary class="evaluation-summary">
-              <span class="evaluation-task-name" id="ppl-title">困惑度（PPL）</span>
-              <span class="evaluation-task-method">同一份 UTF-8 文本</span>
-              <span data-part="status" class="task-status" data-status="IDLE" role="status" hidden></span>
-            </summary>
-            <div data-part="content" class="task-content evaluation-task-content"></div>
-          </details>
           <div id="evaluation-tasks"></div>
         </section>
       </section>
@@ -300,11 +317,11 @@
       <p data-part="meta" class="field-hint comparison-meta" hidden></p>
       <dl data-part="evaluated-models" class="comparison-models" hidden>
         <div>
-          <dt>已评测的模型 A</dt>
+          <dt>原始模型</dt>
           <dd data-part="evaluated-source" class="path"></dd>
         </div>
         <div>
-          <dt>已评测的模型 B</dt>
+          <dt>量化产物</dt>
           <dd data-part="evaluated-output" class="path"></dd>
         </div>
       </dl>
@@ -313,8 +330,8 @@
         <thead>
           <tr>
             <th scope="col">指标</th>
-            <th scope="col">模型 A</th>
-            <th scope="col">模型 B</th>
+            <th scope="col">量化前</th>
+            <th scope="col">量化后</th>
             <th scope="col">变化</th>
           </tr>
         </thead>
@@ -343,35 +360,18 @@
       <p data-part="connection-message" class="field-hint" role="status" hidden></p>
       <p data-part="availability-message" class="field-hint" role="status" hidden></p>
       <button type="button" class="button button-danger comparison-cancel" data-part="cancel" hidden>取消评测</button>
-        <form data-part="form" class="comparison-form">
-          <div data-part="model-fields" class="comparison-models">
-            <div class="field">
-              <label data-part="source-label" class="field-label">模型 A</label>
-              <div class="path-field">
-                <input data-part="source-path" class="path path-input" placeholder="输入 GGUF 完整路径" autocomplete="off" spellcheck="false" disabled />
-                <button type="button" data-part="browse-source" class="button" aria-label="浏览模型 A" aria-haspopup="dialog">浏览</button>
-              </div>
-            </div>
-            <div class="field">
-              <label data-part="output-label" class="field-label">模型 B</label>
-              <div class="path-field">
-                <input data-part="output-path" class="path path-input" placeholder="输入 GGUF 完整路径" autocomplete="off" spellcheck="false" disabled />
-                <button type="button" data-part="browse-output" class="button" aria-label="浏览模型 B" aria-haspopup="dialog">浏览</button>
-              </div>
-            </div>
-          </div>
-          <h3 class="dataset-title">评测集</h3>
-          <label data-part="text-label" class="field-label">评测文本</label>
-          <textarea data-part="text" class="path-input" rows="5" maxlength="262144" required spellcheck="false"
-            placeholder="在此粘贴文本，或通过下方选择 UTF-8 文本文件"></textarea>
-          <p data-part="sample-hint" class="field-hint">两次评测使用同一份文本。建议至少准备 1,024 token，最多评测 8 个 512 token 的片段。</p>
-          <div class="comparison-form-actions">
-            <button type="button" class="button" data-part="choose-file">选择评测集</button>
-            <input type="file" data-part="file" accept=".txt,text/plain" hidden />
-            <p data-part="file-name" class="field-hint comparison-file-name" role="status" hidden></p>
-            <button type="submit" class="button button-primary" data-part="start" disabled>开始评测</button>
-          </div>
-        </form>
+      <form data-part="form" class="comparison-form">
+        <label data-part="text-label" class="field-label">评测文本</label>
+        <textarea data-part="text" class="path-input" rows="5" maxlength="262144" required spellcheck="false"
+          placeholder="在此粘贴文本，或通过下方选择 UTF-8 文本文件"></textarea>
+        <p data-part="sample-hint" class="field-hint">两次评测使用同一份文本。建议至少准备 1,024 token，最多评测 8 个 512 token 的片段。</p>
+        <div class="comparison-form-actions">
+          <button type="button" class="button" data-part="choose-file">选择评测集</button>
+          <input type="file" data-part="file" accept=".txt,text/plain" hidden />
+          <p data-part="file-name" class="field-hint comparison-file-name" role="status" hidden></p>
+          <button type="submit" class="button button-primary" data-part="start" disabled>开始评测</button>
+        </div>
+      </form>
     </template>
 
     <template id="evaluation-task-template">

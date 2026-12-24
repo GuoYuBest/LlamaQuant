@@ -26,22 +26,25 @@ npm --prefix frontend run build
 
 量化运行时可暂停并从原进度继续。暂停期间保留进程、已用内存和未完成文件，任务仍占用执行名额。关闭或刷新网页后可重新连接后台。后台退出或系统重启会中断进程，需重新启动量化任务。任务状态和日志保存在 `.llamaquant/tasks.sqlite3`。
 
+## 量化困惑度评测
+
+量化成功后，在「模型量化」的任务产物下展开「困惑度（PPL）」。选择 [PPL 评测集](评测集/困惑度-PPL.txt)、其他 UTF-8 文本文件或粘贴文本，再点击「开始评测」。后台通过 `llama-perplexity.exe` 对本次任务的原始 GGUF 和量化产物使用同一份文本，显示量化前后的 PPL、文件大小及变化。
+
+![Qwen3.6-35B-A3B 的一份历史 PPL 评测结果，PPL 从 23.5471 升至 24.0619，GGUF 大小从 64.6 GiB 降至 19.7 GiB](docs/images/model-evaluation-result.png)
+
 ## 模型评测
 
 在「模型评测」页选择两个本地 GGUF。展开要运行的评测，选择该项自己的评测集并点击「开始评测」。
 
 | 评测 | 数据集与流程 |
 | --- | --- |
-| 困惑度（PPL） | 选择 UTF-8 文本文件，或粘贴文本。使用 `llama-perplexity.exe` 比较同一文本的困惑度。 |
 | 结构化提取 | 选择含 `id`、`prompt` 和 `expected` 的 UTF-8 JSONL。两版生成 JSON 后按相同规则校验字段。 |
 | 中文问答 | 选择含题面及答案或 rubric 的 UTF-8 JSONL。标准题规则判分。有开放题时选择独立的本地 GGUF 裁判，后台换序盲评。 |
 | 代码修复 | 选择随仓库提供的冻结代码题集或其子集。生成候选补丁后可在页面审阅，确认后执行修复与回归测试。 |
 
-后三项使用同一工具目录下的 `llama-server.exe`。量化和评测共用执行名额。刷新页面可以重新查看正在运行的任务、待审补丁和已保存的结果。
+三项评测使用同一工具目录下的 `llama-server.exe`。量化和评测共用执行名额。刷新页面可以重新查看正在运行的任务、待审补丁和已保存的结果。
 
-题集示例见 [26 题评测](evaluations/qwen36-q4km/README.md) 和 [100 题评测](evaluations/gemma4-qwen36/README.md)。
-
-![Qwen3.6-35B-A3B 在两个中文文本片段上的评测结果，PPL 从 23.5471 升至 24.0619，GGUF 大小从 64.6 GiB 降至 19.7 GiB](docs/images/model-evaluation-result.png)
+数据集在 [评测集](评测集/)。题集说明见 [26 题评测](evaluations/qwen36-q4km/README.md) 和 [100 题评测](evaluations/gemma4-qwen36/README.md)。
 
 ## 启动配置
 

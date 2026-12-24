@@ -1,0 +1,164 @@
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
+from pydantic.alias_generators import to_camel
+
+
+class ApiModel(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, validate_by_name=True)
+
+
+class Health(ApiModel):
+    status: Literal["ok"] = "ok"
+
+
+class Engine(ApiModel):
+    path: str | None
+    directory: str | None
+
+
+class Workspace(ApiModel):
+    model_directory: str
+    output_directory: str
+    engine: Engine
+    default_quantization: str
+    quantization_options: list[str]
+
+
+DirectoryPath = Annotated[str, Field(min_length=1, max_length=32767)]
+RequestId = Annotated[
+    str, Field(pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+]
+
+
+class WorkspaceUpdate(ApiModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    model_directory: DirectoryPath | None = None
+    output_directory: DirectoryPath | None = None
+    llama_directory: DirectoryPath | None = None
+
+
+class DirectoryEntry(ApiModel):
+    name: str
+    path: str
+
+
+class DirectoryListing(ApiModel):
+    path: str | None
+    parent_path: str | None
+    directories: list[DirectoryEntry]
+    files: list[DirectoryEntry] = Field(default_factory=list)
+
+
+class ModelCandidate(ApiModel):
+    id: str
+    name: str
+    relative_path: str
+    size_bytes: int
+    shard_count: int
+    expected_shard_count: int
+
+
+class Pagination(ApiModel):
+    page: int
+    page_size: int
+    total_items: int
+    total_pages: int
+
+
+class ModelPage(ApiModel):
+    data: list[ModelCandidate]
+    pagination: Pagination
+
+
+class ErrorDetail(ApiModel):
+    code: str
+    message: str
+
+
+class ErrorResponse(ApiModel):
+    error: ErrorDetail
+
+
+class TaskStart(ApiModel):
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: RequestId
+    model_id: DirectoryPath
+    model_directory: DirectoryPath
+    output_directory: DirectoryPath
+    engine_path: DirectoryPath
+    quantization: Annotated[str, Field(pattern=r"^[A-Z0-9_]{1,24}$")]
+
+
+TaskStatus = Literal[
+    "CHECKING", "RUNNING", "PAUSED", "CANCELLING", "SUCCEEDED", "FAILED", "CANCELLED", "INTERRUPTED"
+]
+
+
+class TaskSnapshot(ApiModel):
+    id: str
+    model_name: str
+    quantization: str
+    output_path: str
+    status: TaskStatus
+    estimated_bytes: int | None = None
+    elapsed_seconds: int = 0
+    processed_tensors: int | None = None
+    total_tensors: int | None = None
+    error: ErrorDetail | None = None
+
+
+class CurrentTask(ApiModel):
+    task: TaskSnapshot | None
+
+
+class TaskLogs(ApiModel):
+    lines: list[str]
+    next_cursor: int
+
+
+class ComparisonCancel(ApiModel):
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: RequestId
+
+
+class ComparisonStart(ComparisonCancel):
+    text: Annotated[str, Field(min_length=1, max_length=262144)]
+    sample_name: Annotated[str, Field(min_length=1, max_length=255)] | None = None
+
+
+class StandaloneComparisonStart(ComparisonStart):
+    source_path: DirectoryPath
+    output_path: DirectoryPath
+
+
+ComparisonStatus = Literal["RUNNING", "CANCELLING", "SUCCEEDED", "FAILED", "CANCELLED", "INTERRUPTED"]
+ComparisonPhase = Literal["SOURCE", "OUTPUT"]
+
+
+class ComparisonMetrics(ApiModel):
+    source_ppl: FiniteFloat
+    output_ppl: FiniteFloat
+    ppl_change_percent: FiniteFloat
+    source_bytes: int
+    output_bytes: int
+    chunks: int
+
+
+class ComparisonSnapshot(ApiModel):
+    id: str
+    status: ComparisonStatus
+    phase: ComparisonPhase | None
+    sample_name: str | None
+    text_sha256: str
+    engine_version: str
+    context_size: int
+    max_chunks: int
+    source_verified: bool
+    source_path: str | None = None
+    output_path: str | None = None
+    metrics: ComparisonMetrics | None = None
+    error: ErrorDetail | None = None

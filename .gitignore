@@ -1,0 +1,7 @@
+/.venv/
+/.llamaquant/
+/frontend/node_modules/
+/frontend/dist/
+/models/
+/outputs/
+__pycache__/

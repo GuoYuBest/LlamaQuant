@@ -1,0 +1,230 @@
+export interface Workspace {
+  modelDirectory: string;
+  outputDirectory: string;
+  engine: { path: string | null; directory: string | null };
+  defaultQuantization: string;
+  quantizationOptions: string[];
+}
+
+export interface ModelCandidate {
+  id: string;
+  name: string;
+  relativePath: string;
+  sizeBytes: number;
+  shardCount: number;
+  expectedShardCount: number;
+}
+
+export interface ModelPage {
+  data: ModelCandidate[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+  };
+}
+
+export interface WorkspaceUpdate {
+  modelDirectory?: string;
+  outputDirectory?: string;
+  llamaDirectory?: string | null;
+}
+
+export interface DirectoryListing {
+  path: string | null;
+  parentPath: string | null;
+  directories: Array<{ name: string; path: string }>;
+  files?: Array<{ name: string; path: string }>;
+}
+
+export type TaskStatus = 'CHECKING' | 'RUNNING' | 'PAUSED' | 'CANCELLING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED' | 'INTERRUPTED';
+export type TaskAction = 'pause' | 'resume' | 'cancel';
+
+export interface TaskConfiguration {
+  modelId: string;
+  modelDirectory: string;
+  outputDirectory: string;
+  enginePath: string;
+  quantization: string;
+}
+
+export interface StartTaskRequest extends TaskConfiguration {
+  requestId: string;
+}
+
+export interface Task {
+  id: string;
+  modelName: string;
+  quantization: string;
+  outputPath: string;
+  status: TaskStatus;
+  estimatedBytes: number | null;
+  elapsedSeconds: number;
+  processedTensors: number | null;
+  totalTensors: number | null;
+  error: { code: string; message: string } | null;
+}
+
+export type ComparisonStatus = 'RUNNING' | 'CANCELLING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED' | 'INTERRUPTED';
+
+export interface Comparison {
+  id: string;
+  status: ComparisonStatus;
+  phase: 'SOURCE' | 'OUTPUT' | null;
+  sampleName: string | null;
+  contextSize: number;
+  maxChunks: number;
+  sourceVerified: boolean;
+  sourcePath?: string | null;
+  outputPath?: string | null;
+  textSha256?: string;
+  engineVersion?: string | null;
+  metrics: {
+    sourcePpl: number;
+    outputPpl: number;
+    pplChangePercent: number;
+    sourceBytes: number;
+    outputBytes: number;
+    chunks: number;
+  } | null;
+  error: { code: string; message: string } | null;
+}
+
+export interface StartComparisonRequest {
+  requestId: string;
+  text: string;
+  sampleName?: string;
+}
+
+export interface StartStandaloneComparisonRequest extends StartComparisonRequest {
+  sourcePath: string;
+  outputPath: string;
+}
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly code: string | null) {
+    super(message);
+  }
+}
+
+const localHeaders = { 'X-LlamaQuant-Local': '1' };
+
+async function requestJson<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(path, { ...options, cache: 'no-store' });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { error?: { message?: unknown; code?: unknown } } | null;
+    const message = payload?.error?.message;
+    const code = payload?.error?.code;
+    throw new ApiError(
+      typeof message === 'string' ? message : `后台请求失败（HTTP ${response.status}）`,
+      response.status,
+      typeof code === 'string' ? code : null,
+    );
+  }
+  return response.json() as Promise<T>;
+}
+
+export function getWorkspace(): Promise<Workspace> {
+  return requestJson('/api/workspace');
+}
+
+export function getModels(page: number): Promise<ModelPage> {
+  return requestJson(`/api/models?page=${page}&pageSize=50`);
+}
+
+export function saveWorkspace(update: WorkspaceUpdate): Promise<Workspace> {
+  return requestJson('/api/workspace', {
+    method: 'PATCH',
+    headers: { ...localHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify(update),
+  });
+}
+
+export function getDirectories(path: string | null, signal: AbortSignal, includeGguf = false): Promise<DirectoryListing> {
+  const params = new URLSearchParams();
+  if (path !== null) params.set('path', path);
+  if (includeGguf) params.set('includeGguf', 'true');
+  const query = params.size ? `?${params}` : '';
+  return requestJson(`/api/directories${query}`, { headers: localHeaders, signal });
+}
+
+export function startTask(request: StartTaskRequest): Promise<Task> {
+  return requestJson('/api/tasks', {
+    method: 'POST',
+    headers: { ...localHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+}
+
+export function getCurrentTask(): Promise<{ task: Task | null }> {
+  return requestJson('/api/tasks/current');
+}
+
+export function getTask(id: string): Promise<Task> {
+  return requestJson(`/api/tasks/${encodeURIComponent(id)}`);
+}
+
+export function getTaskLogs(id: string, cursor: number): Promise<{ lines: string[]; nextCursor: number }> {
+  return requestJson(`/api/tasks/${encodeURIComponent(id)}/logs?cursor=${cursor}`);
+}
+
+export function controlTask(id: string, action: TaskAction): Promise<Task> {
+  return requestJson(`/api/tasks/${encodeURIComponent(id)}/${action}`, { method: 'POST', headers: localHeaders });
+}
+
+function comparisonPath(taskId: string): string {
+  return `/api/tasks/${encodeURIComponent(taskId)}/comparison`;
+}
+
+export function getComparison(taskId: string, signal: AbortSignal): Promise<Comparison | null> {
+  return requestJson(comparisonPath(taskId), { signal });
+}
+
+export function startComparison(taskId: string, request: StartComparisonRequest): Promise<Comparison> {
+  return requestJson(comparisonPath(taskId), {
+    method: 'POST',
+    headers: { ...localHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+}
+
+export function cancelComparison(taskId: string, requestId: string): Promise<Comparison> {
+  return requestJson(`${comparisonPath(taskId)}/cancel`, {
+    method: 'POST',
+    headers: { ...localHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requestId }),
+  });
+}
+
+export function getStandaloneComparison(signal: AbortSignal): Promise<Comparison | null> {
+  return requestJson('/api/comparisons/current', { headers: localHeaders, signal });
+}
+
+export function startStandaloneComparison(request: StartStandaloneComparisonRequest): Promise<Comparison> {
+  return requestJson('/api/comparisons', {
+    method: 'POST',
+    headers: { ...localHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+}
+
+export function cancelStandaloneComparison(comparisonId: string): Promise<Comparison> {
+  return requestJson(`/api/comparisons/${encodeURIComponent(comparisonId)}/cancel`, {
+    method: 'POST', headers: localHeaders,
+  });
+}
+
+export function isRejected(error: unknown): boolean {
+  return error instanceof ApiError && Boolean(error.code) && error.status >= 400 && error.status < 500 && error.status !== 408;
+}
+
+export function taskRequestError(error: unknown, fallback: string): string {
+  if (error instanceof ApiError && error.code) return `${error.message}（${error.code}）`;
+  return apiErrorMessage(error, fallback);
+}
+
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof TypeError) return '无法连接本机后台。启动后台服务后重试。';
+  return error instanceof Error ? error.message : fallback;
+}

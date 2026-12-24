@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3f7f6" />
+    <title>LlamaQuant · 模型量化工作台</title>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="wordmark" aria-label="LlamaQuant">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Llama<span class="brand-quant">Quant</span></span>
+        </div>
+        <div class="header-actions">
+          <p id="connection-status" class="connection-status" data-status="checking" role="status">正在连接后台</p>
+          <button type="button" class="button settings-action" id="workspace-settings" aria-haspopup="dialog">工作区设置</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">模型量化工作台</h1>
+        <p>浏览本机 GGUF 模型，配置量化规格与产物路径。</p>
+      </section>
+
+      <div class="workbench">
+        <section class="panel inventory" aria-labelledby="inventory-title">
+          <div class="panel-heading">
+            <div>
+              <h2 id="inventory-title">模型库</h2>
+              <p class="panel-hint path" id="model-directory">正在读取模型目录</p>
+            </div>
+            <button type="button" class="button refresh" id="refresh">刷新模型</button>
+          </div>
+
+          <p id="inventory-summary" class="inventory-summary" role="status" aria-live="polite">正在扫描模型</p>
+          <div id="inventory-message" class="inventory-message" hidden></div>
+          <ul id="model-list" class="model-list" aria-label="本地 GGUF 模型" hidden></ul>
+          <nav id="pagination" class="pagination" aria-label="模型分页" hidden>
+            <button type="button" class="button" id="previous-page">上一页</button>
+            <span id="page-label" class="pagination-label" aria-live="polite"></span>
+            <button type="button" class="button" id="next-page">下一页</button>
+          </nav>
+        </section>
+
+        <section class="panel configuration" aria-labelledby="config-title">
+          <div class="panel-heading config-heading">
+            <h2 id="config-title">量化配置</h2>
+          </div>
+          <div class="configuration-fields">
+            <div class="field">
+              <p class="field-label">源模型</p>
+              <p id="selected-model" class="selected-model path">请从模型库选择</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="quantization">量化规格</label>
+              <select id="quantization" disabled><option value="">等待读取规格</option></select>
+            </div>
+            <div class="field">
+              <p class="field-label">产物路径预览</p>
+              <p id="output-path" class="output-path path" aria-live="polite">—</p>
+            </div>
+          </div>
+          <div class="config-footer">
+            <button type="button" class="button button-primary start" id="start-quantization" disabled aria-describedby="execution-note">开始量化</button>
+            <p id="execution-note">正在读取任务状态…</p>
+            <p id="start-error" class="inline-error" role="alert" hidden></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel task-panel" aria-labelledby="task-title">
+        <div class="panel-heading task-heading">
+          <div>
+            <h2 id="task-title">量化任务</h2>
+            <p id="task-model" class="panel-hint path" hidden></p>
+          </div>
+          <p id="task-status" class="task-status" data-status="IDLE" role="status">正在读取</p>
+        </div>
+        <div class="task-content">
+          <p id="task-poll-error" class="inline-error" role="status" hidden></p>
+          <p id="task-empty" class="task-empty">正在读取后台任务。</p>
+          <div id="task-details" hidden>
+            <dl class="task-metrics">
+              <div>
+                <dt>预计产物大小</dt>
+                <dd id="task-estimate">—</dd>
+              </div>
+              <div>
+                <dt>耗时</dt>
+                <dd id="task-elapsed">—</dd>
+              </div>
+              <div>
+                <dt>张量进度</dt>
+                <dd id="task-tensors">—</dd>
+                <progress id="task-progress" aria-label="张量进度" hidden></progress>
+              </div>
+            </dl>
+            <p id="task-error" class="inline-error" role="alert" hidden></p>
+            <div class="task-actions" id="task-actions" hidden>
+              <button type="button" class="button" id="task-pause" hidden>暂停</button>
+              <button type="button" class="button" id="task-resume" hidden>继续</button>
+              <button type="button" class="button button-danger" id="task-cancel" hidden>取消任务</button>
+              <p class="field-hint">暂停仅在当前后台进程运行期间有效。</p>
+            </div>
+            <p id="task-control-error" class="inline-error" role="alert" hidden></p>
+            <div class="field task-artifact">
+              <p class="field-label" id="task-artifact-label">目标产物</p>
+              <p id="task-artifact" class="path output-path">—</p>
+            </div>
+            <section id="comparison-panel" class="comparison-panel" aria-labelledby="comparison-title" hidden>
+              <div class="comparison-heading">
+                <h3 id="comparison-title">量化前后对比</h3>
+                <p data-part="status" class="task-status" data-status="IDLE" role="status" hidden></p>
+              </div>
+              <div data-part="content"></div>
+            </section>
+            <div class="field task-log">
+              <p class="field-label" id="task-log-label">量化日志</p>
+              <p id="task-log-error" class="inline-error" role="status" hidden></p>
+              <pre id="task-log" tabindex="0" aria-labelledby="task-log-label">暂无日志</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="standalone-comparison-panel" class="panel evaluation-panel" aria-labelledby="evaluation-title">
+        <div class="panel-heading task-heading">
+          <div>
+            <h2 id="evaluation-title">模型评测</h2>
+            <p class="panel-hint">选择同一模型量化前后的 GGUF，对比困惑度（PPL）和文件大小。</p>
+          </div>
+          <p data-part="status" class="task-status" data-status="IDLE" role="status" hidden></p>
+        </div>
+        <div data-part="content" class="task-content"></div>
+      </section>
+
+      <section class="panel environment" aria-labelledby="environment-title">
+        <h2 id="environment-title">本机环境</h2>
+        <dl class="environment-list">
+          <div>
+            <dt>量化工具</dt>
+            <dd id="engine-path" class="path">正在检测</dd>
+          </div>
+          <div>
+            <dt>输出目录</dt>
+            <dd id="output-directory" class="path">正在读取</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <template id="comparison-content-template">
+      <p data-part="meta" class="field-hint comparison-meta" hidden></p>
+      <dl data-part="evaluated-models" class="comparison-models" hidden>
+        <div>
+          <dt>已评测的量化前模型</dt>
+          <dd data-part="evaluated-source" class="path"></dd>
+        </div>
+        <div>
+          <dt>已评测的量化后模型</dt>
+          <dd data-part="evaluated-output" class="path"></dd>
+        </div>
+      </dl>
+      <p data-part="source-note" class="field-hint" hidden></p>
+      <table data-part="results" class="comparison-results" hidden>
+        <thead>
+          <tr>
+            <th scope="col">指标</th>
+            <th scope="col">量化前</th>
+            <th scope="col">量化后</th>
+            <th scope="col">变化</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">困惑度（PPL） <span>越低越好</span></th>
+            <td data-part="source-ppl"></td>
+            <td data-part="output-ppl"></td>
+            <td data-part="ppl-change"></td>
+          </tr>
+          <tr>
+            <th scope="row">GGUF 大小</th>
+            <td data-part="source-size"></td>
+            <td data-part="output-size"></td>
+            <td data-part="size-change"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p data-part="run-error" class="inline-error" role="alert" hidden></p>
+      <p data-part="operation-message" class="inline-error" role="status" hidden></p>
+      <p data-part="connection-message" class="field-hint" role="status" hidden></p>
+      <p data-part="availability-message" class="field-hint" role="status" hidden></p>
+      <button type="button" class="button button-danger comparison-cancel" data-part="cancel" hidden>取消评测</button>
+      <details data-part="input" class="comparison-input">
+        <summary data-part="input-label">添加评测文本</summary>
+        <form data-part="form" class="comparison-form">
+          <div data-part="model-fields" class="comparison-models" hidden>
+            <div class="field">
+              <label data-part="source-label" class="field-label">量化前模型</label>
+              <div class="path-field">
+                <input data-part="source-path" class="path path-input" placeholder="输入 GGUF 完整路径" autocomplete="off" spellcheck="false" disabled />
+                <button type="button" data-part="browse-source" class="button" aria-label="浏览量化前模型" aria-haspopup="dialog">浏览</button>
+              </div>
+            </div>
+            <div class="field">
+              <label data-part="output-label" class="field-label">量化后模型</label>
+              <div class="path-field">
+                <input data-part="output-path" class="path path-input" placeholder="输入 GGUF 完整路径" autocomplete="off" spellcheck="false" disabled />
+                <button type="button" data-part="browse-output" class="button" aria-label="浏览量化后模型" aria-haspopup="dialog">浏览</button>
+              </div>
+            </div>
+          </div>
+          <label data-part="text-label" class="field-label">评测文本</label>
+          <textarea data-part="text" class="path-input" rows="5" maxlength="262144" required spellcheck="false"
+            placeholder="在此粘贴文本，或通过下方选择 UTF-8 文本文件"></textarea>
+          <p data-part="sample-hint" class="field-hint">两次评测使用同一份文本。建议至少准备 1,024 token，最多评测 8 个 512 token 的片段。</p>
+          <div class="comparison-form-actions">
+            <button type="button" class="button" data-part="choose-file">选择 .txt 文件</button>
+            <input type="file" data-part="file" accept=".txt,text/plain" hidden />
+            <p data-part="file-name" class="field-hint comparison-file-name" role="status" hidden></p>
+            <button type="submit" class="button button-primary" data-part="start" disabled>开始评测</button>
+          </div>
+        </form>
+      </details>
+    </template>
+
+    <dialog id="settings-dialog" class="dialog settings-dialog" aria-labelledby="settings-title">
+      <form id="settings-form">
+        <header class="dialog-heading">
+          <h2 id="settings-title">工作区设置</h2>
+        </header>
+        <div class="dialog-content">
+          <fieldset id="settings-fields" class="settings-fields">
+            <div class="field">
+              <label class="field-label" for="settings-model-directory">模型库目录</label>
+              <div class="path-field">
+                <input id="settings-model-directory" class="path path-input" type="text" autocomplete="off" spellcheck="false" required autofocus />
+                <button type="button" class="button" id="browse-model-directory" aria-label="浏览模型库目录" aria-haspopup="dialog">浏览</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="settings-llama-directory">llama.cpp 目录</label>
+              <div class="path-field">
+                <input id="settings-llama-directory" class="path path-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="llama-directory-hint" />
+                <button type="button" class="button" id="browse-llama-directory" aria-label="浏览 llama.cpp 目录" aria-haspopup="dialog">浏览</button>
+              </div>
+              <p id="llama-directory-hint" class="field-hint">选择包含 llama-quantize.exe 的文件夹。留空时使用环境配置或 PATH。</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="settings-output-directory">导出目录</label>
+              <div class="path-field">
+                <input id="settings-output-directory" class="path path-input" type="text" autocomplete="off" spellcheck="false" required />
+                <button type="button" class="button" id="browse-output-directory" aria-label="浏览导出目录" aria-haspopup="dialog">浏览</button>
+              </div>
+            </div>
+          </fieldset>
+          <p id="settings-message" class="dialog-message" role="status" hidden></p>
+          <p id="settings-error" class="dialog-message is-error" role="alert" hidden></p>
+        </div>
+        <footer class="dialog-actions">
+          <button type="button" class="button" id="settings-cancel">取消</button>
+          <button type="submit" class="button button-primary" id="settings-save">保存设置</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="directory-dialog" class="dialog directory-dialog" aria-labelledby="directory-title">
+      <header class="dialog-heading">
+        <h2 id="directory-title">选择文件夹</h2>
+      </header>
+      <div class="dialog-content">
+        <div class="directory-toolbar">
+          <button type="button" class="button" id="directory-drives">磁盘</button>
+          <button type="button" class="button" id="directory-up">上一级</button>
+        </div>
+        <p id="directory-location" class="directory-location path" aria-live="polite"></p>
+        <div class="directory-contents">
+          <p id="directory-message" class="dialog-message" role="status" hidden></p>
+          <p id="directory-error" class="dialog-message is-error" role="alert" hidden></p>
+          <ul id="directory-list" class="directory-list" aria-label="本机文件夹" hidden></ul>
+        </div>
+      </div>
+      <footer class="dialog-actions">
+        <button type="button" class="button" id="directory-cancel">取消</button>
+        <button type="button" class="button button-primary" id="directory-use" disabled>使用当前目录</button>
+      </footer>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

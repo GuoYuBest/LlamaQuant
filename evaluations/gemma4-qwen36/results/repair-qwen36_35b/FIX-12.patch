@@ -1,0 +1,50 @@
+diff --git a/weekly_amounts.py b/weekly_amounts.py
+index 8732028..18a1dee 100644
+--- a/weekly_amounts.py
++++ b/weekly_amounts.py
+@@ -1,10 +1,39 @@
+-from datetime import datetime
++from datetime import datetime, timedelta, timezone
+ 
+ def weekly_totals(rows):
++    """
++    汇总每周金额。
++    
++    参数:
++        rows: 列表，每项为 [本地时间字符串, UTC偏移分钟, 金额整数]
++              本地时间格式: YYYY-MM-DDTHH:MM
++              UTC偏移分钟: 当地时间 - UTC时间 (分钟)
++    
++    返回:
++        字典: 键为 ISO 周标签 (如 "2023-W01")，值为该周金额总和
++    """
+     totals = {}
+-    for timestamp, minutes, amount in rows:
+-        local = datetime.fromisoformat(timestamp)
+-        week = local.isocalendar().week
+-        label = f"{local.year:04d}-W{week:02d}"
+-        totals[label] = totals.get(label, 0) + amount
++    
++    for timestamp, offset_minutes, amount in rows:
++        # 解析本地时间
++        local_dt = datetime.fromisoformat(timestamp)
++        
++        # 将本地时间转换为 UTC 时间
++        # 偏移分钟 = 本地时间 - UTC时间
++        # 所以 UTC时间 = 本地时间 - 偏移分钟
++        utc_dt = local_dt - timedelta(minutes=offset_minutes)
++        
++        # 使用 UTC 时间获取 ISO 周信息
++        iso_cal = utc_dt.isocalendar()
++        iso_year = iso_cal[0]
++        iso_week = iso_cal[1]
++        
++        # 生成键
++        label = f"{iso_year:04d}-W{iso_week:02d}"
++        
++        # 累加金额（即使为零也要保留键）
++        if label not in totals:
++            totals[label] = 0
++        totals[label] += amount
++    
+     return totals

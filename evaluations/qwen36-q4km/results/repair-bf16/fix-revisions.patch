@@ -1,0 +1,28 @@
+diff --git a/daily_sales.py b/daily_sales.py
+index 541e08b..876e762 100644
+--- a/daily_sales.py
++++ b/daily_sales.py
+@@ -1,10 +1,17 @@
+ def daily_totals(events):
+-    totals = {}
+-    seen = set()
++    # First, determine the last event for each order_id
++    # We need to process events in order and keep track of the last event per order
++    last_event = {}  # order_id -> (day, cents)
+     for order_id, day, cents in events:
+-        if order_id in seen:
++        last_event[order_id] = (day, cents)
++    
++    # Now, for each order, if the last event has cents is None, the order is cancelled
++    # Otherwise, add the cents to the corresponding day's total
++    totals = {}
++    for order_id, (day, cents) in last_event.items():
++        if cents is None:
++            # Order cancelled, do not add anything
+             continue
+-        seen.add(order_id)
+-        if cents is not None:
+-            totals[day] = totals.get(day, 0) + cents
++        totals[day] = totals.get(day, 0) + cents
++    
+     return totals

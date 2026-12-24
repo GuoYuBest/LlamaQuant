@@ -1,0 +1,142 @@
+{
+  "judge": "Codex GPT-6, two independent blind contexts",
+  "rubric": "Chinese open-ended QA v1",
+  "scale_max_per_dimension": 2,
+  "cases": 4,
+  "reviewed_in_both_orders": 4,
+  "agree_on_winner_or_tie": 4,
+  "needs_review": [],
+  "q4_k_m_win_tie_loss": {
+    "win": 1,
+    "tie": 2,
+    "loss": 1
+  },
+  "mean_scores": {
+    "bf16": {
+      "correctness": 1.0,
+      "completeness": 1.625
+    },
+    "q4_k_m": {
+      "correctness": 1.25,
+      "completeness": 1.375
+    }
+  },
+  "per_case": {
+    "QA-09": {
+      "order-1": {
+        "scores": {
+          "q4_k_m": {
+            "correctness": 2,
+            "completeness": 2
+          },
+          "bf16": {
+            "correctness": 2,
+            "completeness": 2
+          }
+        },
+        "winner": "tie"
+      },
+      "order-2": {
+        "scores": {
+          "bf16": {
+            "correctness": 2,
+            "completeness": 2
+          },
+          "q4_k_m": {
+            "correctness": 2,
+            "completeness": 2
+          }
+        },
+        "winner": "tie"
+      },
+      "outcome": "tie"
+    },
+    "QA-10": {
+      "order-1": {
+        "scores": {
+          "bf16": {
+            "correctness": 2,
+            "completeness": 2
+          },
+          "q4_k_m": {
+            "correctness": 1,
+            "completeness": 2
+          }
+        },
+        "winner": "bf16"
+      },
+      "order-2": {
+        "scores": {
+          "q4_k_m": {
+            "correctness": 1,
+            "completeness": 2
+          },
+          "bf16": {
+            "correctness": 2,
+            "completeness": 2
+          }
+        },
+        "winner": "bf16"
+      },
+      "outcome": "bf16"
+    },
+    "QA-11": {
+      "order-1": {
+        "scores": {
+          "bf16": {
+            "correctness": 0,
+            "completeness": 2
+          },
+          "q4_k_m": {
+            "correctness": 2,
+            "completeness": 1
+          }
+        },
+        "winner": "q4_k_m"
+      },
+      "order-2": {
+        "scores": {
+          "q4_k_m": {
+            "correctness": 2,
+            "completeness": 1
+          },
+          "bf16": {
+            "correctness": 0,
+            "completeness": 2
+          }
+        },
+        "winner": "q4_k_m"
+      },
+      "outcome": "q4_k_m"
+    },
+    "QA-12": {
+      "order-1": {
+        "scores": {
+          "q4_k_m": {
+            "correctness": 0,
+            "completeness": 1
+          },
+          "bf16": {
+            "correctness": 0,
+            "completeness": 1
+          }
+        },
+        "winner": "tie"
+      },
+      "order-2": {
+        "scores": {
+          "bf16": {
+            "correctness": 0,
+            "completeness": 0
+          },
+          "q4_k_m": {
+            "correctness": 0,
+            "completeness": 0
+          }
+        },
+        "winner": "tie"
+      },
+      "outcome": "tie"
+    }
+  }
+}

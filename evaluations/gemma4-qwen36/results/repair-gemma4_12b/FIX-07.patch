@@ -1,0 +1,51 @@
+diff --git a/bill_summary.py b/bill_summary.py
+index 2716378..16333b8 100644
+--- a/bill_summary.py
++++ b/bill_summary.py
+@@ -1,7 +1,41 @@
++import math
++
+ def calculate_bill(lines, rates):
+-    net = fee = 0
++    """
++    Calculate the bill based on the provided lines and rates.
++    
++    Args:
++        lines: List of [price, quantity, discount, category]
++        rates: Dictionary mapping category to fee rate (per 10000 units)
++        
++    Returns:
++        Dictionary containing net, fee, and total.
++    """
++    # Group net amounts by category
++    category_totals = {}
++    total_net = 0
++    
+     for price, quantity, discount, category in lines:
+-        amount = price * quantity - discount
+-        net += amount
+-        fee += amount * rates.get(category, 0) // 10000
+-    return {"net": net, "fee": fee, "total": net + fee}
++        # Net amount for a line is (price * quantity - discount), minimum 0
++        # Discount overflow does not offset other lines.
++        line_net = max(0, price * quantity - discount)
++        total_net += line_net
++        
++        if category not in category_totals:
++            category_totals[category] = 0
++        category_totals[category] += line_net
++        
++    total_fee = 0
++    # Calculate fee per category: sum(net_amounts) * rate / 10000
++    # Round to nearest integer, exactly 0.5 rounds up.
++    for category, amount in category_totals.items():
++        rate = rates.get(category, 0)
++        # Using math.floor(x + 0.5) to achieve "exactly half up" rounding
++        fee = math.floor((amount * rate / 10000) + 0.5)
++        total_fee += fee
++        
++    return {
++        "net": total_net,
++        "fee": total_fee,
++        "total": total_net + total_fee
++    }

@@ -1,0 +1,44 @@
+diff --git a/lot_issue.py b/lot_issue.py
+index f89e45a..c291e0a 100644
+--- a/lot_issue.py
++++ b/lot_issue.py
+@@ -1,11 +1,36 @@
+ def issue_lots(lots, day, amount):
++    # 1. 过滤并分类批次
++    # 有日期的批次：到期日 > day
++    # 无日期的批次：expiry 为 None
++    with_expiry = []
++    no_expiry = []
++    
++    for lot, expiry, stock in lots:
++        if expiry is None:
++            no_expiry.append([lot, expiry, stock])
++        elif expiry > day:
++            with_expiry.append([lot, expiry, stock])
++            
++    # 2. 排序
++    # 有日期批次：先按到期日升序，再按批号字典序
++    with_expiry.sort(key=lambda x: (x[1], x[0]))
++    # 无日期批次：按批号字典序
++    no_expiry.sort(key=lambda x: x[0])
++    
++    # 合并排序后的批次列表
++    sorted_lots = with_expiry + no_expiry
++    
++    # 3. 执行取货逻辑
+     remaining = amount
+     issued = []
+-    for lot, expiry, stock in lots:
+-        if not remaining:
++    
++    for lot, expiry, stock in sorted_lots:
++        if remaining <= 0:
+             break
++        
+         shipped = min(remaining, stock)
+-        if shipped:
++        if shipped > 0:
+             issued.append([lot, shipped])
+             remaining -= shipped
++            
+     return {"issued": issued, "short": remaining}

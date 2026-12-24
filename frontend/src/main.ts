@@ -1,6 +1,7 @@
 import { apiErrorMessage, getModels, getWorkspace, type ModelCandidate, type ModelPage, type Workspace } from './api';
 import { bindDirectoryPicker } from './directory-picker';
 import { element } from './dom';
+import { renderSavedEvaluations } from './evaluation-tasks';
 import { formatSize } from './format';
 import { bindTaskPanel } from './task-panel';
 import { bindWorkspaceSettings } from './workspace-settings';
@@ -21,6 +22,11 @@ const pageLabel = element('page-label');
 const selectedModel = element('selected-model');
 const quantization = element<HTMLSelectElement>('quantization');
 const outputPath = element('output-path');
+const quantizationView = element('quantization-workbench');
+const evaluationView = element('standalone-comparison-panel');
+const linkedComparison = element('comparison-panel');
+const quantizationLink = element('quantization-link');
+const evaluationLink = element('evaluation-link');
 const chooseDirectory = bindDirectoryPicker();
 const settingsButton = bindWorkspaceSettings(applyWorkspaceSettings, chooseDirectory);
 const configureTask = bindTaskPanel({
@@ -32,6 +38,18 @@ let workspace: Workspace | null = null;
 let modelPage: ModelPage | null = null;
 let selected: ModelCandidate | null = null;
 let busy = false;
+
+function showWorkbench(): void {
+  const linked = location.hash === `#${linkedComparison.id}`;
+  const evaluating = linked || location.hash === `#${evaluationView.id}`;
+  quantizationView.hidden = evaluating;
+  evaluationView.hidden = !evaluating;
+  (evaluating ? quantizationLink : evaluationLink).removeAttribute('aria-current');
+  (evaluating ? evaluationLink : quantizationLink).setAttribute('aria-current', 'page');
+  document.title = `LlamaQuant · ${evaluating ? '模型评测' : '模型量化'}`;
+  if (linked && !linkedComparison.hidden) linkedComparison.scrollIntoView();
+  else window.scrollTo(0, 0);
+}
 
 function showStatus(status: 'ready' | 'error', label: string): void {
   connectionStatus.dataset.status = status;
@@ -244,4 +262,7 @@ nextPage.addEventListener('click', () => {
 });
 quantization.addEventListener('change', renderSelection);
 
+renderSavedEvaluations();
+window.addEventListener('hashchange', showWorkbench);
+showWorkbench();
 void loadInventory(1, true);

@@ -1,0 +1,19 @@
+diff --git a/name_aliases.py b/name_aliases.py
+index 92c921d..c55b869 100644
+--- a/name_aliases.py
++++ b/name_aliases.py
+@@ -1,2 +1,13 @@
+ def resolve_alias(name, aliases):
+-    return aliases.get(name, name)
++    """
++    Resolve a name by following aliases until no further mapping exists.
++    Returns None if a cycle is detected.
++    """
++    visited = set()
++    current = name
++    while current in aliases:
++        if current in visited:
++            return None
++        visited.add(current)
++        current = aliases[current]
++    return current

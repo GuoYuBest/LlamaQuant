@@ -1,0 +1,41 @@
+{
+  "responses_sha256": "89e006c68be49d850d9270e1f38fcaf246609bc50521ea9b78b4fb81ec30fa50",
+  "cases": [
+    {
+      "id": "fix-gaps",
+      "commit": "809018dc14d7b5367b27781e400b0cad4fd6e951",
+      "status": "staged",
+      "patch_sha256": "8676da3088c81287a20bc6ffeb8b4cc63b5d335d5a833fdf74d30b711c3c04a3"
+    },
+    {
+      "id": "fix-allocation",
+      "commit": "817a5d1198c4e3dde1f1301d0e0636e8d0a83bf7",
+      "status": "staged",
+      "patch_sha256": "b3cb539fcd2a5b9f66beb64a2663760f2d6241935bde4ae71edb5b1ab7aed2de"
+    },
+    {
+      "id": "fix-revisions",
+      "commit": "22d3575c68a22ef7e997692929bfa1eb2e3f2133",
+      "status": "staged",
+      "patch_sha256": "1331f4de447b18958501f70b45b249bb87d0ea52c3bbb5cc39c5dec33d370274"
+    },
+    {
+      "id": "fix-aliases",
+      "commit": "bec4f5923e39248dbb1ea4f2669f0cae32594508",
+      "status": "staged",
+      "patch_sha256": "beb42efdd6ceb241df66045dbf3d9a5dbafebcc189811005aacaa75463f02a65"
+    },
+    {
+      "id": "fix-average",
+      "commit": "a3c75ae6c3630085c4ce3a2a425e6bc7ab16bb9b",
+      "status": "staged",
+      "patch_sha256": "076857436df8c6afffab1e90b6fa5537fc9637c120a79aa50c41ac301720302d"
+    },
+    {
+      "id": "fix-compact",
+      "commit": "98d742fc6c6e3a22c3a0674cff124ecb67a66694",
+      "status": "staged",
+      "patch_sha256": "7334f7022f2d2f4bd86c8183af3efa4b52b54376f0c4cc131002e4c19c1390aa"
+    }
+  ]
+}

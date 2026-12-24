@@ -1,0 +1,29 @@
+diff --git a/run_tiles.py b/run_tiles.py
+index f0e46d0..1ab223e 100644
+--- a/run_tiles.py
++++ b/run_tiles.py
+@@ -2,7 +2,22 @@ def slice_runs(runs, start, end):
+     result = []
+     position = 0
+     for count, value in runs:
+-        if start <= position < end:
+-            result.append([min(count, end - position), value])
++        # Calculate the overlap between [position, position + count) and [start, end)
++        overlap_start = max(position, start)
++        overlap_end = min(position + count, end)
++        
++        if overlap_start < overlap_end:
++            # There is an overlap
++            overlap_count = overlap_end - overlap_start
++            # Check if this value is the same as the last added value to merge
++            if result and result[-1][1] == value:
++                result[-1][0] += overlap_count
++            else:
++                result.append([overlap_count, value])
++        
+         position += count
++    
++    # Filter out zero-length segments (though the logic above should prevent them, be safe)
++    result = [run for run in result if run[0] > 0]
++    
+     return result

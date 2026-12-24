@@ -1,0 +1,495 @@
+{
+  "judge": "Codex GPT-6, two independent blind contexts",
+  "rubric": "中文开放题盲评 v1",
+  "scale_max_per_dimension": 2,
+  "cases": 16,
+  "reviewed_in_both_orders": 16,
+  "agree_on_winner_or_tie": 12,
+  "needs_review": [
+    "QA-39",
+    "QA-50",
+    "QA-51",
+    "QA-52"
+  ],
+  "qwen_win_tie_loss": {
+    "win": 3,
+    "tie": 6,
+    "loss": 3
+  },
+  "mean_scores": {
+    "gemma4_12b": {
+      "correctness": 0.78125,
+      "completeness": 1.03125
+    },
+    "qwen36_35b": {
+      "correctness": 0.8125,
+      "completeness": 0.875
+    }
+  },
+  "per_case": {
+    "QA-37": {
+      "order-1": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "order-2": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "outcome": "tie"
+    },
+    "QA-38": {
+      "order-1": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 2,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "qwen36_35b"
+      },
+      "order-2": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 2,
+            "completeness": 1
+          }
+        },
+        "outcome": "qwen36_35b"
+      },
+      "outcome": "qwen36_35b"
+    },
+    "QA-39": {
+      "order-1": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 0,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 0
+          }
+        },
+        "outcome": "tie"
+      },
+      "order-2": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 0
+          },
+          "gemma4_12b": {
+            "correctness": 0,
+            "completeness": 1
+          }
+        },
+        "outcome": "gemma4_12b"
+      },
+      "outcome": "needs_review"
+    },
+    "QA-40": {
+      "order-1": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "order-2": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 2,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 2,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "outcome": "tie"
+    },
+    "QA-41": {
+      "order-1": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 1
+          }
+        },
+        "outcome": "gemma4_12b"
+      },
+      "order-2": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "gemma4_12b"
+      },
+      "outcome": "gemma4_12b"
+    },
+    "QA-42": {
+      "order-1": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "order-2": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "outcome": "tie"
+    },
+    "QA-43": {
+      "order-1": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "order-2": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "outcome": "tie"
+    },
+    "QA-44": {
+      "order-1": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 0,
+            "completeness": 1
+          }
+        },
+        "outcome": "qwen36_35b"
+      },
+      "order-2": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 0,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "qwen36_35b"
+      },
+      "outcome": "qwen36_35b"
+    },
+    "QA-45": {
+      "order-1": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 2
+          },
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 0
+          }
+        },
+        "outcome": "gemma4_12b"
+      },
+      "order-2": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 0
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 2
+          }
+        },
+        "outcome": "gemma4_12b"
+      },
+      "outcome": "gemma4_12b"
+    },
+    "QA-46": {
+      "order-1": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "order-2": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "outcome": "tie"
+    },
+    "QA-47": {
+      "order-1": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 0,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "order-2": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 0,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "outcome": "tie"
+    },
+    "QA-48": {
+      "order-1": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 2,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "qwen36_35b"
+      },
+      "order-2": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 2,
+            "completeness": 1
+          }
+        },
+        "outcome": "qwen36_35b"
+      },
+      "outcome": "qwen36_35b"
+    },
+    "QA-49": {
+      "order-1": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 1
+          }
+        },
+        "outcome": "gemma4_12b"
+      },
+      "order-2": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "gemma4_12b"
+      },
+      "outcome": "gemma4_12b"
+    },
+    "QA-50": {
+      "order-1": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 0,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "order-2": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 0,
+            "completeness": 0
+          },
+          "qwen36_35b": {
+            "correctness": 0,
+            "completeness": 1
+          }
+        },
+        "outcome": "qwen36_35b"
+      },
+      "outcome": "needs_review"
+    },
+    "QA-51": {
+      "order-1": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 0
+          }
+        },
+        "outcome": "gemma4_12b"
+      },
+      "order-2": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "outcome": "needs_review"
+    },
+    "QA-52": {
+      "order-1": {
+        "scores": {
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 2
+          }
+        },
+        "outcome": "qwen36_35b"
+      },
+      "order-2": {
+        "scores": {
+          "qwen36_35b": {
+            "correctness": 1,
+            "completeness": 1
+          },
+          "gemma4_12b": {
+            "correctness": 1,
+            "completeness": 1
+          }
+        },
+        "outcome": "tie"
+      },
+      "outcome": "needs_review"
+    }
+  }
+}

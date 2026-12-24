@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f3f7f6" />
-    <title>LlamaQuant · 模型量化工作台</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23dcefee'/%3E%3Cg stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M9 9v14' stroke='%23508183'/%3E%3Cpath d='M16 13v10' stroke='%2379a5a6'/%3E%3Cpath d='M23 17v6' stroke='%2393bdbc'/%3E%3C/g%3E%3C/svg%3E" />
+    <title>LlamaQuant · 模型工作台</title>
   </head>
   <body>
     <header class="app-header">
@@ -13,6 +14,10 @@
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
           <span>Llama<span class="brand-quant">Quant</span></span>
         </div>
+        <nav class="workspace-nav" aria-label="工作台">
+          <a id="quantization-link" href="#quantization-workbench" aria-current="page">模型量化</a>
+          <a id="evaluation-link" href="#standalone-comparison-panel">模型评测</a>
+        </nav>
         <div class="header-actions">
           <p id="connection-status" class="connection-status" data-status="checking" role="status">正在连接后台</p>
           <button type="button" class="button settings-action" id="workspace-settings" aria-haspopup="dialog">工作区设置</button>
@@ -21,121 +26,174 @@
     </header>
 
     <main class="workspace">
-      <section class="intro" aria-labelledby="page-title">
-        <h1 id="page-title">模型量化工作台</h1>
-        <p>浏览本机 GGUF 模型，配置量化规格与产物路径。</p>
+      <section id="quantization-workbench" aria-labelledby="quantization-title">
+        <div class="intro">
+          <h1 id="quantization-title">模型量化</h1>
+          <p>浏览本机 GGUF 模型，配置量化规格与产物路径。</p>
+        </div>
+
+        <div class="workbench">
+          <section class="panel inventory" aria-labelledby="inventory-title">
+            <div class="panel-heading">
+              <div>
+                <h2 id="inventory-title">模型库</h2>
+                <p class="panel-hint path" id="model-directory">正在读取模型目录</p>
+              </div>
+              <button type="button" class="button refresh" id="refresh">刷新模型</button>
+            </div>
+
+            <p id="inventory-summary" class="inventory-summary" role="status" aria-live="polite">正在扫描模型</p>
+            <div id="inventory-message" class="inventory-message" hidden></div>
+            <ul id="model-list" class="model-list" aria-label="本地 GGUF 模型" hidden></ul>
+            <nav id="pagination" class="pagination" aria-label="模型分页" hidden>
+              <button type="button" class="button" id="previous-page">上一页</button>
+              <span id="page-label" class="pagination-label" aria-live="polite"></span>
+              <button type="button" class="button" id="next-page">下一页</button>
+            </nav>
+          </section>
+
+          <section class="panel configuration" aria-labelledby="config-title">
+            <div class="panel-heading config-heading">
+              <h2 id="config-title">量化配置</h2>
+            </div>
+            <div class="configuration-fields">
+              <div class="field">
+                <p class="field-label">源模型</p>
+                <p id="selected-model" class="selected-model path">请从模型库选择</p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="quantization">量化规格</label>
+                <select id="quantization" disabled><option value="">等待读取规格</option></select>
+              </div>
+              <div class="field">
+                <p class="field-label">产物路径预览</p>
+                <p id="output-path" class="output-path path" aria-live="polite">—</p>
+              </div>
+            </div>
+            <div class="config-footer">
+              <button type="button" class="button button-primary start" id="start-quantization" disabled aria-describedby="execution-note">开始量化</button>
+              <p id="execution-note">正在读取任务状态…</p>
+              <p id="start-error" class="inline-error" role="alert" hidden></p>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel task-panel" aria-labelledby="task-title">
+          <div class="panel-heading task-heading">
+            <div>
+              <h2 id="task-title">量化任务</h2>
+              <p id="task-model" class="panel-hint path" hidden></p>
+            </div>
+            <p id="task-status" class="task-status" data-status="IDLE" role="status">正在读取</p>
+          </div>
+          <div class="task-content">
+            <p id="task-poll-error" class="inline-error" role="status" hidden></p>
+            <p id="task-empty" class="task-empty">正在读取后台任务。</p>
+            <div id="task-details" hidden>
+              <dl class="task-metrics">
+                <div>
+                  <dt>预计产物大小</dt>
+                  <dd id="task-estimate">—</dd>
+                </div>
+                <div>
+                  <dt>耗时</dt>
+                  <dd id="task-elapsed">—</dd>
+                </div>
+                <div>
+                  <dt>张量进度</dt>
+                  <dd id="task-tensors">—</dd>
+                  <progress id="task-progress" aria-label="张量进度" hidden></progress>
+                </div>
+              </dl>
+              <p id="task-error" class="inline-error" role="alert" hidden></p>
+              <div class="task-actions" id="task-actions" hidden>
+                <button type="button" class="button" id="task-pause" hidden>暂停</button>
+                <button type="button" class="button" id="task-resume" hidden>继续</button>
+                <button type="button" class="button button-danger" id="task-cancel" hidden>取消任务</button>
+                <p class="field-hint">暂停仅在当前后台进程运行期间有效。</p>
+              </div>
+              <p id="task-control-error" class="inline-error" role="alert" hidden></p>
+              <div class="field task-artifact">
+                <p class="field-label" id="task-artifact-label">目标产物</p>
+                <div class="artifact-actions">
+                  <p id="task-artifact" class="path output-path">—</p>
+                  <a id="evaluate-artifact" class="button button-primary" href="#comparison-panel" hidden>评测此产物</a>
+                </div>
+              </div>
+              <div class="field task-log">
+                <p class="field-label" id="task-log-label">量化日志</p>
+                <p id="task-log-error" class="inline-error" role="status" hidden></p>
+                <pre id="task-log" tabindex="0" aria-labelledby="task-log-label">暂无日志</pre>
+              </div>
+            </div>
+          </div>
+        </section>
       </section>
 
-      <div class="workbench">
-        <section class="panel inventory" aria-labelledby="inventory-title">
+      <section id="standalone-comparison-panel" aria-labelledby="evaluation-title" hidden>
+        <div class="intro">
+          <h1 id="evaluation-title">模型评测</h1>
+          <p>对比同一模型量化前后的质量和推理表现。</p>
+        </div>
+
+        <div class="evaluation-overview">
+          <section class="panel" aria-labelledby="model-pair-title">
+            <div class="panel-heading">
+              <div>
+                <h2 id="model-pair-title">对照模型</h2>
+                <p class="panel-hint">所选 GGUF 模型用于困惑度评测。</p>
+              </div>
+            </div>
+            <div class="task-content" data-part="model-settings"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="overview-title">
+            <div class="panel-heading"><h2 id="overview-title">模型与推理概览</h2></div>
+            <div class="overview-content">
+              <table class="comparison-results" aria-labelledby="overview-title">
+                <thead><tr><th scope="col">指标</th><th scope="col">量化前</th><th scope="col">量化后</th><th scope="col">变化</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">GGUF 大小</th><td data-part="overview-source-size">待测</td><td data-part="overview-output-size">待测</td><td data-part="overview-size-change">—</td></tr>
+                  <tr><th scope="row">CPU 生成速度</th><td>待测</td><td>待测</td><td>—</td></tr>
+                  <tr><th scope="row">首 token 延迟</th><td>待测</td><td>待测</td><td>—</td></tr>
+                  <tr><th scope="row">推理峰值内存</th><td>待测</td><td>待测</td><td>—</td></tr>
+                </tbody>
+              </table>
+              <p class="field-hint" data-part="overview-note">GGUF 大小随 PPL 评测记录显示。推理指标待接入。</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel evaluation-panel" aria-labelledby="evaluation-tasks-title">
           <div class="panel-heading">
             <div>
-              <h2 id="inventory-title">模型库</h2>
-              <p class="panel-hint path" id="model-directory">正在读取模型目录</p>
-            </div>
-            <button type="button" class="button refresh" id="refresh">刷新模型</button>
-          </div>
-
-          <p id="inventory-summary" class="inventory-summary" role="status" aria-live="polite">正在扫描模型</p>
-          <div id="inventory-message" class="inventory-message" hidden></div>
-          <ul id="model-list" class="model-list" aria-label="本地 GGUF 模型" hidden></ul>
-          <nav id="pagination" class="pagination" aria-label="模型分页" hidden>
-            <button type="button" class="button" id="previous-page">上一页</button>
-            <span id="page-label" class="pagination-label" aria-live="polite"></span>
-            <button type="button" class="button" id="next-page">下一页</button>
-          </nav>
-        </section>
-
-        <section class="panel configuration" aria-labelledby="config-title">
-          <div class="panel-heading config-heading">
-            <h2 id="config-title">量化配置</h2>
-          </div>
-          <div class="configuration-fields">
-            <div class="field">
-              <p class="field-label">源模型</p>
-              <p id="selected-model" class="selected-model path">请从模型库选择</p>
-            </div>
-            <div class="field">
-              <label class="field-label" for="quantization">量化规格</label>
-              <select id="quantization" disabled><option value="">等待读取规格</option></select>
-            </div>
-            <div class="field">
-              <p class="field-label">产物路径预览</p>
-              <p id="output-path" class="output-path path" aria-live="polite">—</p>
+              <h2 id="evaluation-tasks-title">评测任务</h2>
+              <p class="panel-hint">运行困惑度评测，或查看已保存的对照结果。</p>
             </div>
           </div>
-          <div class="config-footer">
-            <button type="button" class="button button-primary start" id="start-quantization" disabled aria-describedby="execution-note">开始量化</button>
-            <p id="execution-note">正在读取任务状态…</p>
-            <p id="start-error" class="inline-error" role="alert" hidden></p>
+          <details id="standalone-ppl-task" class="evaluation-task" open>
+            <summary class="evaluation-summary">
+              <span class="evaluation-task-name" id="ppl-title">困惑度（PPL）</span>
+              <span class="evaluation-task-method">同一份 UTF-8 文本</span>
+              <span data-part="status" class="task-status" data-status="IDLE" role="status" hidden></span>
+            </summary>
+            <div data-part="content" class="task-content evaluation-task-content"></div>
+          </details>
+          <div id="saved-evaluation-tasks">
+            <p id="saved-evaluation-models" class="field-hint saved-evaluation-models"></p>
           </div>
         </section>
-      </div>
 
-      <section class="panel task-panel" aria-labelledby="task-title">
-        <div class="panel-heading task-heading">
-          <div>
-            <h2 id="task-title">量化任务</h2>
-            <p id="task-model" class="panel-hint path" hidden></p>
-          </div>
-          <p id="task-status" class="task-status" data-status="IDLE" role="status">正在读取</p>
-        </div>
-        <div class="task-content">
-          <p id="task-poll-error" class="inline-error" role="status" hidden></p>
-          <p id="task-empty" class="task-empty">正在读取后台任务。</p>
-          <div id="task-details" hidden>
-            <dl class="task-metrics">
-              <div>
-                <dt>预计产物大小</dt>
-                <dd id="task-estimate">—</dd>
-              </div>
-              <div>
-                <dt>耗时</dt>
-                <dd id="task-elapsed">—</dd>
-              </div>
-              <div>
-                <dt>张量进度</dt>
-                <dd id="task-tensors">—</dd>
-                <progress id="task-progress" aria-label="张量进度" hidden></progress>
-              </div>
-            </dl>
-            <p id="task-error" class="inline-error" role="alert" hidden></p>
-            <div class="task-actions" id="task-actions" hidden>
-              <button type="button" class="button" id="task-pause" hidden>暂停</button>
-              <button type="button" class="button" id="task-resume" hidden>继续</button>
-              <button type="button" class="button button-danger" id="task-cancel" hidden>取消任务</button>
-              <p class="field-hint">暂停仅在当前后台进程运行期间有效。</p>
+        <section id="comparison-panel" class="panel evaluation-panel" aria-labelledby="comparison-title" hidden>
+          <div class="panel-heading task-heading">
+            <div>
+              <h2 id="comparison-title">量化任务关联评测</h2>
+              <p id="linked-comparison-model" class="panel-hint path"></p>
             </div>
-            <p id="task-control-error" class="inline-error" role="alert" hidden></p>
-            <div class="field task-artifact">
-              <p class="field-label" id="task-artifact-label">目标产物</p>
-              <p id="task-artifact" class="path output-path">—</p>
-            </div>
-            <section id="comparison-panel" class="comparison-panel" aria-labelledby="comparison-title" hidden>
-              <div class="comparison-heading">
-                <h3 id="comparison-title">量化前后对比</h3>
-                <p data-part="status" class="task-status" data-status="IDLE" role="status" hidden></p>
-              </div>
-              <div data-part="content"></div>
-            </section>
-            <div class="field task-log">
-              <p class="field-label" id="task-log-label">量化日志</p>
-              <p id="task-log-error" class="inline-error" role="status" hidden></p>
-              <pre id="task-log" tabindex="0" aria-labelledby="task-log-label">暂无日志</pre>
-            </div>
+            <p data-part="status" class="task-status" data-status="IDLE" role="status" hidden></p>
           </div>
-        </div>
-      </section>
-
-      <section id="standalone-comparison-panel" class="panel evaluation-panel" aria-labelledby="evaluation-title">
-        <div class="panel-heading task-heading">
-          <div>
-            <h2 id="evaluation-title">模型评测</h2>
-            <p class="panel-hint">选择同一模型量化前后的 GGUF，对比困惑度（PPL）和文件大小。</p>
-          </div>
-          <p data-part="status" class="task-status" data-status="IDLE" role="status" hidden></p>
-        </div>
-        <div data-part="content" class="task-content"></div>
+          <div data-part="content" class="task-content"></div>
+        </section>
       </section>
 
       <section class="panel environment" aria-labelledby="environment-title">
@@ -182,7 +240,7 @@
             <td data-part="output-ppl"></td>
             <td data-part="ppl-change"></td>
           </tr>
-          <tr>
+          <tr data-part="size-row">
             <th scope="row">GGUF 大小</th>
             <td data-part="source-size"></td>
             <td data-part="output-size"></td>
@@ -190,6 +248,11 @@
           </tr>
         </tbody>
       </table>
+      <details data-part="report-details" class="report-details" hidden>
+        <summary>测量明细</summary>
+        <p data-part="sample-fingerprint" class="path field-hint" hidden></p>
+        <p class="field-hint">记录包含总体 PPL。逐段分数、计分 token 数、误差估计和 Flash Attention 未记录。</p>
+      </details>
       <p data-part="run-error" class="inline-error" role="alert" hidden></p>
       <p data-part="operation-message" class="inline-error" role="status" hidden></p>
       <p data-part="connection-message" class="field-hint" role="status" hidden></p>
@@ -214,6 +277,7 @@
               </div>
             </div>
           </div>
+          <h3 data-part="dataset-title" class="dataset-title" hidden>评测集</h3>
           <label data-part="text-label" class="field-label">评测文本</label>
           <textarea data-part="text" class="path-input" rows="5" maxlength="262144" required spellcheck="false"
             placeholder="在此粘贴文本，或通过下方选择 UTF-8 文本文件"></textarea>
@@ -225,6 +289,24 @@
             <button type="submit" class="button button-primary" data-part="start" disabled>开始评测</button>
           </div>
         </form>
+      </details>
+    </template>
+
+    <template id="saved-evaluation-template">
+      <details class="evaluation-task">
+        <summary class="evaluation-summary">
+          <span class="evaluation-task-name" data-part="name"></span>
+          <span class="evaluation-task-method" data-part="method"></span>
+          <span class="evaluation-task-result" data-part="summary"></span>
+          <span class="task-status" data-status="SUCCEEDED">评测完成</span>
+        </summary>
+        <div class="task-content evaluation-task-content">
+          <dl class="report-counts" data-part="counts"></dl>
+          <table class="comparison-results" data-part="metrics">
+            <thead><tr><th scope="col">指标</th><th scope="col">BF16</th><th scope="col">Q4_K_M</th><th scope="col">变化</th></tr></thead>
+          </table>
+          <p class="field-hint" data-part="note"></p>
+        </div>
       </details>
     </template>
 

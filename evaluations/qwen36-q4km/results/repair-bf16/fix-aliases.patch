@@ -1,0 +1,32 @@
+diff --git a/name_aliases.py b/name_aliases.py
+index 92c921d..6041fb9 100644
+--- a/name_aliases.py
++++ b/name_aliases.py
+@@ -1,2 +1,26 @@
+ def resolve_alias(name, aliases):
+-    return aliases.get(name, name)
++    """
++    Resolve a name through a chain of aliases.
++    
++    Follows the alias chain until a name is found that has no alias mapping.
++    Returns None if a cycle is detected (including self-loops or cycles entered after some steps).
++    Does not modify the aliases dictionary.
++    
++    Args:
++        name: The initial name to resolve.
++        aliases: A dictionary mapping names to their aliases.
++        
++    Returns:
++        The resolved name, or None if a cycle is detected.
++    """
++    visited = set()
++    current = name
++    
++    while current in aliases:
++        if current in visited:
++            # Cycle detected
++            return None
++        visited.add(current)
++        current = aliases[current]
++    
++    return current

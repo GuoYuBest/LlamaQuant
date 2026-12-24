@@ -1,0 +1,5 @@
+# Keep evaluation data and evidence stable for SHA-256 verification.
+evaluations/**/*.json -text
+evaluations/**/*.jsonl -text
+evaluations/**/*.patch -text
+evaluations/**/datasets/judging.md -text

@@ -1,0 +1,60 @@
+diff --git a/paint_regions.py b/paint_regions.py
+index 3569a87..5cb7674 100644
+--- a/paint_regions.py
++++ b/paint_regions.py
+@@ -1,25 +1,39 @@
+ def find_regions(grid):
+     height = len(grid)
+-    width = len(grid[0]) if height else 0
++    width = len(grid[0]) if height > 0 else 0
+     seen = set()
+     result = []
+-    for row in range(height):
+-        for col in range(width):
+-            kind = grid[row][col]
+-            if kind == "." or (row, col) in seen:
++    
++    for r in range(height):
++        for c in range(width):
++            kind = grid[r][c]
++            if kind == "." or (r, c) in seen:
+                 continue
+-            todo, cells = [(row, col)], []
+-            seen.add((row, col))
++            
++            # Start a new BFS/DFS to find the connected component
++            cells = []
++            todo = [(r, c)]
++            seen.add((r, c))
++            
+             while todo:
+-                r, c = todo.pop()
+-                cells.append((r, c))
+-                for dr in (-1, 0, 1):
+-                    for dc in (-1, 0, 1):
+-                        nr, nc = r + dr, c + dc
+-                        if (0 <= nr < height and 0 <= nc < width
+-                            and (nr, nc) not in seen and grid[nr][nc] == kind):
++                curr_r, curr_c = todo.pop()
++                cells.append((curr_r, curr_c))
++                
++                # Check 4-connectivity (Up, Down, Left, Right)
++                for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
++                    nr, nc = curr_r + dr, curr_c + dc
++                    if 0 <= nr < height and 0 <= nc < width:
++                        if (nr, nc) not in seen and grid[nr][nc] == kind:
+                             seen.add((nr, nc))
+                             todo.append((nr, nc))
+-            rs, cs = zip(*cells)
+-            result.append({"kind": kind, "count": len(cells), "box": [min(rs), min(cs), max(rs), max(cs)]})
++            
++            # Calculate bounding box and count
++            rs = [cell[0] for cell in cells]
++            cs = [cell[1] for cell in cells]
++            result.append({
++                "kind": kind,
++                "count": len(cells),
++                "box": [min(rs), min(cs), max(rs), max(cs)]
++            })
++            
+     return result

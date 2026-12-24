@@ -1,0 +1,53 @@
+diff --git a/score_board.py b/score_board.py
+index 0c5fb4f..5817dae 100644
+--- a/score_board.py
++++ b/score_board.py
+@@ -1,6 +1,45 @@
+ def build_results(rows, required):
+-    totals = {}
++    """
++    Process score board records and return results for contestants who have all required metrics.
++    
++    Args:
++        rows: List of [contestant, metric_name, integer_score] records.
++        required: Non-empty sorted list of required metric names (unique).
++    
++    Returns:
++        List of [contestant, total_score] for contestants who have all required metrics,
++        sorted by total score descending, then by individual required metric scores descending
++        in the order of 'required', then by contestant name ascending.
++    """
++    # Dictionary to store the latest score for each contestant and each required metric
++    # Key: contestant name, Value: dict of metric_name -> score
++    contestant_metrics = {}
++    
+     for name, metric, value in rows:
+         if metric in required:
+-            totals[name] = totals.get(name, 0) + value
+-    return [[name, value] for name, value in sorted(totals.items(), key=lambda p: (-p[1], p[0]))]
++            if name not in contestant_metrics:
++                contestant_metrics[name] = {}
++            # Later records overwrite earlier ones for the same contestant and metric
++            contestant_metrics[name][metric] = value
++    
++    # Filter contestants who have all required metrics
++    valid_contestants = []
++    for name, metrics in contestant_metrics.items():
++        if all(metric in metrics for metric in required):
++            # Calculate total score
++            total = sum(metrics[metric] for metric in required)
++            valid_contestants.append((name, total, metrics))
++    
++    # Sort results:
++    # 1. By total score descending
++    # 2. By individual required metric scores descending in the order of 'required'
++    # 3. By contestant name ascending
++    def sort_key(item):
++        name, total, metrics = item
++        # For tie-breaking by individual metrics in required order, descending
++        metric_scores = tuple(-metrics[metric] for metric in required)
++        return (-total, metric_scores, name)
++    
++    valid_contestants.sort(key=sort_key)
++    
++    return [[name, total] for name, total, _ in valid_contestants]

@@ -1,0 +1,83 @@
+diff --git a/idle_sessions.py b/idle_sessions.py
+index 76cf28c..d441f4e 100644
+--- a/idle_sessions.py
++++ b/idle_sessions.py
+@@ -1,9 +1,71 @@
+ def group_sessions(events, idle):
+-    sessions = []
+-    for user, when in sorted(events, key=lambda row: row[1]):
+-        if not sessions or sessions[-1][0] != user or when - sessions[-1][2] > idle:
+-            sessions.append([user, when, when, 1])
++    """
++    Group events into sessions for each user based on idle time threshold.
++    
++    Args:
++        events: List of [user, timestamp] pairs, possibly unordered.
++        idle: Positive integer threshold for starting a new session.
++        
++    Returns:
++        List of [user, first_time, last_time, event_count] for each session,
++        sorted by first_time ascending, then by user name.
++    """
++    if not events:
++        return []
++    
++    # Step 1: Deduplicate events for the same user at the same timestamp
++    # We need to group by (user, timestamp) and count unique occurrences
++    # But the problem says "同一时刻的重复记录合为一次", meaning we should treat
++    # multiple events with the same user and same timestamp as a single event.
++    
++    # First, let's deduplicate: for each (user, timestamp), keep only one record
++    seen = set()
++    unique_events = []
++    for user, when in events:
++        key = (user, when)
++        if key not in seen:
++            seen.add(key)
++            unique_events.append([user, when])
++    
++    # Step 2: Sort unique events by user, then by timestamp
++    # We need to process events per user in chronological order
++    unique_events.sort(key=lambda row: (row[0], row[1]))
++    
++    # Step 3: Group into sessions per user
++    # For each user, consecutive events with time difference < idle belong to the same session
++    # If time difference >= idle, start a new session
++    
++    # We'll collect sessions as we process each user's events
++    user_sessions = {}  # user -> list of sessions
++    
++    current_user = None
++    current_session = None
++    
++    for user, when in unique_events:
++        if user != current_user:
++            # New user, start fresh
++            current_user = user
++            current_session = [user, when, when, 1]
++            if user not in user_sessions:
++                user_sessions[user] = []
++            user_sessions[user].append(current_session)
+         else:
+-            sessions[-1][2] = when
+-            sessions[-1][3] += 1
+-    return sessions
++            # Same user, check if new session needed
++            if when - current_session[2] >= idle:
++                # Start new session
++                current_session = [user, when, when, 1]
++                user_sessions[user].append(current_session)
++            else:
++                # Extend current session
++                current_session[2] = when
++                current_session[3] += 1
++    
++    # Step 4: Collect all sessions and sort by first_time, then by user
++    all_sessions = []
++    for user, sessions in user_sessions.items():
++        all_sessions.extend(sessions)
++    
++    # Sort by first_time ascending, then by user name
++    all_sessions.sort(key=lambda s: (s[1], s[0]))
++    
++    return all_sessions

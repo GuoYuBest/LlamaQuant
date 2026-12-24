@@ -1,0 +1,67 @@
+diff --git a/csv_row.py b/csv_row.py
+index 95ae010..5d10526 100644
+--- a/csv_row.py
++++ b/csv_row.py
+@@ -1,2 +1,61 @@
+ def split_row(line):
+-    return [field.strip().strip('"') for field in line.split(",") if field.strip()]
++    """
++    Parse a single CSV line and return a list of fields.
++    
++    Rules:
++    - Fields are separated by commas.
++    - Unquoted fields: whitespace is preserved as-is.
++    - Quoted fields: enclosed in double quotes. Commas inside quotes are part of the data.
++      Two consecutive double quotes inside a quoted field represent a literal double quote.
++    - Empty records (empty string) return a list with one empty string: ['']
++    - Leading/trailing commas or consecutive commas produce empty fields, which must be preserved.
++    - Input is guaranteed to be a valid CSV record.
++    - No extra whitespace around quotes in quoted fields.
++    """
++    if not line:
++        return ['']
++    
++    fields = []
++    current_field = []
++    i = 0
++    n = len(line)
++    
++    while i < n:
++        char = line[i]
++        if char == '"':
++            # Start of a quoted field
++            # According to the problem, quoted fields are enclosed in double quotes.
++            # We need to handle the case where the field starts with a quote.
++            # But note: the problem says "未引用字段的空白原样保留" and "引用字段用双引号包住".
++            # Also: "引用字段的开引号前、关引号后没有额外空白" - so we don't need to strip whitespace around quotes.
++            
++            # Collect the quoted content
++            quoted_content = []
++            i += 1  # skip opening quote
++            while i < n:
++                if line[i] == '"':
++                    # Check if next char is also a quote (escaped quote)
++                    if i + 1 < n and line[i + 1] == '"':
++                        quoted_content.append('"')
++                        i += 2
++                    else:
++                        # End of quoted field
++                        i += 1  # skip closing quote
++                        break
++                else:
++                    quoted_content.append(line[i])
++                    i += 1
++            fields.append(''.join(quoted_content))
++        elif char == ',':
++            # End of current field
++            fields.append(''.join(current_field))
++            current_field = []
++            i += 1
++        else:
++            current_field.append(char)
++            i += 1
++    
++    # Append the last field
++    fields.append(''.join(current_field))
++    
++    return fields

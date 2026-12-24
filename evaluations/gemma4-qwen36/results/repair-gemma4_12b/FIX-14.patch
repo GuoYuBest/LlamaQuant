@@ -1,0 +1,58 @@
+diff --git a/release_order.py b/release_order.py
+index 16c206e..57e67db 100644
+--- a/release_order.py
++++ b/release_order.py
+@@ -1,4 +1,52 @@
++import re
++
+ def latest_release(versions):
+     if not versions:
+         return None
+-    return max(versions)
++
++    def parse_version(v_str):
++        # 分离主版本号和 rc 后缀
++        # 正则匹配：由点分隔的数字，可选的 -rc.N
++        match = re.match(r'^(\d+(?:\.\d+)*)(?:-rc\.(\d+))?$', v_str)
++        if not match:
++            return (0, 0, 0, -1, v_str)
++        
++        main_part = match.group(1)
++        rc_part = match.group(2)
++        
++        # 将主版本号拆分为整数列表
++        parts = [int(x) for x in main_part.split('.')]
++        # 补齐到 3 段，缺失的补 0
++        while len(parts) < 3:
++            parts.append(0)
++        
++        # rc_part 为 None 时视为正式版（权重最高），设为 -1 表示比任何 rc 候选都大
++        # 如果有 rc，则为对应的整数
++        rc_val = int(rc_part) if rc_part is not None else -1
++        
++        # 返回元组用于比较：(主版本1, 主版本2, 主版本3, rc权重, 原始字符串)
++        # rc权重逻辑：正式版为 -1，rc候选为正整数。
++        # 但题目要求“正式版比该版本的 rc 候选更新”，
++        # 且“两个 rc 按 N 的数值比较”。
++        # 为了符合“正式版最大”，我们将正式版 rc 权重设为一个极大值。
++        
++        # 重新设计权重：
++        # 如果是正式版，rc_weight = float('inf')
++        # 如果是 rc.N，rc_weight = N
++        rc_weight = float('inf') if rc_part is None else int(rc_part)
++        
++        return (parts[0], parts[1], parts[2], rc_weight, v_str)
++
++    # 转换所有版本为可比较的元组
++    # 包含原始字符串以处理“完全相等时保留首次出现”的逻辑
++    parsed_list = []
++    for v in versions:
++        parsed_list.append(parse_version(v))
++
++    # 找出最大值
++    # max() 在元组比较时会按顺序比较元素
++    best_tuple = max(parsed_list, key=lambda x: (x[0], x[1], x[2], x[3]))
++    
++    # 题目要求：比较完全相等时保留输入中首次出现的写法
++    # 由于 max() 返回的是第一个遇到的最大值，且我们保留了原始字符串，直接返回即可
++    return best_tuple[4]

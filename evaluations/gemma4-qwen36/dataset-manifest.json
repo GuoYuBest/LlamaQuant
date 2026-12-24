@@ -1,0 +1,90 @@
+{
+  "cases": 100,
+  "difficulty": {
+    "medium": 50,
+    "hard": 50
+  },
+  "datasets": {
+    "extraction": {
+      "count": 32,
+      "difficulty": {
+        "medium": 16,
+        "hard": 16
+      },
+      "categories": {
+        "多源证据优先": 4,
+        "更正与撤销": 4,
+        "嵌套合并与排序": 4,
+        "单位与时间规范化": 4,
+        "缺失字段与职责冲突": 4,
+        "原文保真与干扰指令": 4,
+        "表格与多记录抽取": 4,
+        "跨句规则判定": 4
+      }
+    },
+    "qa_standard": {
+      "count": 36,
+      "difficulty": {
+        "medium": 18,
+        "hard": 18
+      },
+      "categories": {
+        "多步算术与组合": 6,
+        "时间与日程": 6,
+        "规则优先与异常": 6,
+        "逻辑与条件": 6,
+        "表格与证据核对": 6,
+        "流程与资源约束": 6
+      }
+    },
+    "qa_open": {
+      "count": 16,
+      "difficulty": {
+        "medium": 8,
+        "hard": 8
+      },
+      "categories": {
+        "多约束决策": 4,
+        "可执行计划": 4,
+        "矛盾证据核对": 4,
+        "故障与进度交接": 4
+      }
+    },
+    "code_repair": {
+      "count": 16,
+      "difficulty": {
+        "hard": 8,
+        "medium": 8
+      },
+      "categories": {
+        "依赖与工作流": 1,
+        "库存与分配": 1,
+        "结构合并": 1,
+        "文本导入": 1,
+        "时间序列": 2,
+        "分组结算": 1,
+        "排行榜": 1,
+        "图搜索": 1,
+        "组合优化": 1,
+        "状态机": 1,
+        "日期与时区": 1,
+        "序列裁剪": 1,
+        "版本排序": 1,
+        "网格遍历": 1,
+        "文本重写": 1
+      }
+    }
+  },
+  "code_tests": {
+    "fail_to_pass": 70,
+    "pass_to_pass": 35
+  },
+  "sha256": {
+    "datasets/extraction.jsonl": "3752a96812e947904b62e8bf041330d3aab145aba41a9c26c7fdb9e84c736dc7",
+    "datasets/qa.jsonl": "1bfefacfdc787d4f2596d83c5e62436579a0f27855cf74c5676cef85154bf1fa",
+    "code_repair/cases.jsonl": "bf1de51f12e885e065fd0d2f16de86079ebf4ac0084aaf4d207a259e541def0f",
+    "code_repair/fixtures.jsonl": "00ebc892eba26fd06c5842f42a6ce27b8aa9df745d5317e7b8763134839f160b",
+    "code_repair/baseline.json": "2cf111949acc2ed132552835732f810a3d69177c5366574ec8d8ba7c7ca3d5e4",
+    "limits.json": "e2bb30b3517cf872edea12171575e925a1191a8c733450f7dfd402a6044c6e52"
+  }
+}

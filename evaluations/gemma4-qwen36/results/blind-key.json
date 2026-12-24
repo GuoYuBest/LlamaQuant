@@ -1,0 +1,162 @@
+{
+  "QA-37": {
+    "order-1": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    },
+    "order-2": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    }
+  },
+  "QA-38": {
+    "order-1": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    },
+    "order-2": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    }
+  },
+  "QA-39": {
+    "order-1": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    },
+    "order-2": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    }
+  },
+  "QA-40": {
+    "order-1": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    },
+    "order-2": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    }
+  },
+  "QA-41": {
+    "order-1": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    },
+    "order-2": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    }
+  },
+  "QA-42": {
+    "order-1": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    },
+    "order-2": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    }
+  },
+  "QA-43": {
+    "order-1": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    },
+    "order-2": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    }
+  },
+  "QA-44": {
+    "order-1": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    },
+    "order-2": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    }
+  },
+  "QA-45": {
+    "order-1": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    },
+    "order-2": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    }
+  },
+  "QA-46": {
+    "order-1": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    },
+    "order-2": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    }
+  },
+  "QA-47": {
+    "order-1": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    },
+    "order-2": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    }
+  },
+  "QA-48": {
+    "order-1": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    },
+    "order-2": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    }
+  },
+  "QA-49": {
+    "order-1": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    },
+    "order-2": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    }
+  },
+  "QA-50": {
+    "order-1": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    },
+    "order-2": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    }
+  },
+  "QA-51": {
+    "order-1": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    },
+    "order-2": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    }
+  },
+  "QA-52": {
+    "order-1": {
+      "A": "gemma4_12b",
+      "B": "qwen36_35b"
+    },
+    "order-2": {
+      "A": "qwen36_35b",
+      "B": "gemma4_12b"
+    }
+  }
+}

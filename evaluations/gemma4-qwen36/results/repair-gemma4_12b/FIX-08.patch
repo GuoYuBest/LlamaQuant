@@ -1,0 +1,47 @@
+diff --git a/score_board.py b/score_board.py
+index 0c5fb4f..bf57995 100644
+--- a/score_board.py
++++ b/score_board.py
+@@ -1,6 +1,38 @@
+ def build_results(rows, required):
+-    totals = {}
+-    for name, metric, value in rows:
++    # 1. 处理输入数据：同一选手同一指标取最后一条，且只保留 required 中的指标
++    # 使用字典存储：{选手名: {指标名: 分数}}
++    data = {}
++    for player, metric, value in rows:
+         if metric in required:
+-            totals[name] = totals.get(name, 0) + value
+-    return [[name, value] for name, value in sorted(totals.items(), key=lambda p: (-p[1], p[0]))]
++            if player not in data:
++                data[player] = {}
++            data[player][metric] = value
++
++    # 2. 筛选出所有必考指标都存在的选手
++    valid_players = []
++    for player, metrics in data.items():
++        # 检查是否包含所有 required 指标
++        if all(req in metrics for req in required):
++            # 计算总分
++            total_score = sum(metrics[req] for req in required)
++            # 存储结构：[选手名, 总分, [各指标分数按required顺序]]
++            # 这里的指标分数列表用于后续的同分排序
++            scores_list = [metrics[req] for req in required]
++            valid_players.append([player, total_score, scores_list])
++
++    # 3. 排序逻辑：
++    # - 总分降序 (-x[1])
++    # - 必考指标顺序逐项降序 (-x[2][i])
++    # - 选手名升序 (x[0])
++    def sort_key(item):
++        # item 结构: [name, total, [score1, score2, ...]]
++        # 返回一个元组用于排序：(-总分, -指标1, -指标2, ..., 选手名)
++        key = [-item[1]]
++        key.extend([-score for score in item[2]])
++        key.append(item[0])
++        return key
++
++    valid_players.sort(key=sort_key)
++
++    # 4. 格式化输出：只保留 [选手, 必考总分]
++    return [[item[0], item[1]] for item in valid_players]

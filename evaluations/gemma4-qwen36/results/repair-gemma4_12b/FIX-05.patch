@@ -1,0 +1,65 @@
+diff --git a/idle_sessions.py b/idle_sessions.py
+index 76cf28c..c1780a0 100644
+--- a/idle_sessions.py
++++ b/idle_sessions.py
+@@ -1,9 +1,53 @@
+ def group_sessions(events, idle):
+-    sessions = []
+-    for user, when in sorted(events, key=lambda row: row[1]):
+-        if not sessions or sessions[-1][0] != user or when - sessions[-1][2] > idle:
+-            sessions.append([user, when, when, 1])
++    # 1. Pre-process: Sort by user then by time, and remove duplicate timestamps for the same user
++    # We use a dictionary to group timestamps by user first to handle duplicates easily
++    user_map = {}
++    for user, when in events:
++        if user not in user_map:
++            user_map[user] = set()
++        user_map[user].add(when)
++    
++    # Create a sorted list of (user, time) pairs
++    # Sorted by user first, then time
++    sorted_events = []
++    for user in sorted(user_map.keys()):
++        for when in sorted(user_map[user]):
++            sorted_events.append((user, when))
++            
++    # 2. Group into sessions
++    # Since sorted_events is sorted by user, we can process them linearly
++    # However, the requirement says "sessions are sorted by first time, then user"
++    # To handle the "idle" logic correctly, we must group by user first.
++    
++    all_sessions = []
++    # Grouping logic: sessions are defined by consecutive events of the same user
++    # where the gap is <= idle.
++    
++    # Because the input is sorted by user, we can iterate and group
++    current_user = None
++    current_session = None # [user, start_time, last_time, count]
++    
++    # We need to group by user first to identify sessions, 
++    # but the final output must be sorted by time.
++    # Let's collect all sessions first.
++    
++    # Re-sorting events by user then time to ensure we process one user's timeline at a time
++    sorted_events = sorted(sorted_events, key=lambda x: (x[0], x[1]))
++    
++    temp_sessions = []
++    for user, when in sorted_events:
++        if current_session is None or current_session[0] != user or (when - current_session[2] > idle):
++            if current_session is not None:
++                temp_sessions.append(current_session)
++            current_session = [user, when, when, 1]
+         else:
+-            sessions[-1][2] = when
+-            sessions[-1][3] += 1
+-    return sessions
++            current_session[2] = when
++            current_session[3] += 1
++    
++    if current_session:
++        temp_sessions.append(current_session)
++        
++    # 3. Final Sort: By first time (index 1), then by user (index 0)
++    temp_sessions.sort(key=lambda x: (x[1], x[0]))
++    
++    return temp_sessions

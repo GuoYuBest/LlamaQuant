@@ -1,0 +1,30 @@
+diff --git a/daily_sales.py b/daily_sales.py
+index 541e08b..de97f27 100644
+--- a/daily_sales.py
++++ b/daily_sales.py
+@@ -1,10 +1,20 @@
+ def daily_totals(events):
+-    totals = {}
+-    seen = set()
++    # First, process events in order to determine the final state of each order.
++    # For each order_id, we keep track of the last known day and cents.
++    # If the last event for an order has cents=None, the order is cancelled.
++    
++    # We need to know the final day and cents for each order.
++    # Since events are in chronological order, the last event for an order determines its fate.
++    
++    order_info = {}  # order_id -> (day, cents)
+     for order_id, day, cents in events:
+-        if order_id in seen:
+-            continue
+-        seen.add(order_id)
++        order_info[order_id] = (day, cents)
++    
++    # Now, for each order that is not cancelled (cents is not None),
++    # add its cents to the total for its final day.
++    totals = {}
++    for order_id, (day, cents) in order_info.items():
+         if cents is not None:
+             totals[day] = totals.get(day, 0) + cents
++    
+     return totals

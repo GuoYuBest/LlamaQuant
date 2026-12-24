@@ -1,0 +1,518 @@
+{
+  "cases": [
+    {
+      "id": "fix-gaps",
+      "commit": "809018dc14d7b5367b27781e400b0cad4fd6e951",
+      "baseline_verified": true,
+      "fail_to_pass": [
+        {
+          "name": "nested",
+          "expected": [
+            [
+              0,
+              2
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "status": "failed",
+          "actual": [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "seconds": 0.049
+        },
+        {
+          "name": "clip",
+          "expected": [
+            [
+              2,
+              9
+            ]
+          ],
+          "status": "failed",
+          "actual": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              9
+            ],
+            [
+              13,
+              14
+            ]
+          ],
+          "seconds": 0.0409
+        },
+        {
+          "name": "empty_window",
+          "expected": [],
+          "status": "failed",
+          "actual": [
+            [
+              3,
+              4
+            ]
+          ],
+          "seconds": 0.0423
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "unsorted_disjoint",
+          "expected": [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              8,
+              10
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              8,
+              10
+            ]
+          ],
+          "seconds": 0.0412
+        },
+        {
+          "name": "no_bookings",
+          "expected": [
+            [
+              1,
+              4
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              1,
+              4
+            ]
+          ],
+          "seconds": 0.0401
+        }
+      ]
+    },
+    {
+      "id": "fix-allocation",
+      "commit": "817a5d1198c4e3dde1f1301d0e0636e8d0a83bf7",
+      "baseline_verified": true,
+      "fail_to_pass": [
+        {
+          "name": "largest_remainder",
+          "expected": [
+            1,
+            3
+          ],
+          "status": "failed",
+          "actual": [
+            2,
+            2
+          ],
+          "seconds": 0.0411
+        },
+        {
+          "name": "ties_and_zeros",
+          "expected": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "status": "failed",
+          "actual": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "seconds": 0.0418
+        },
+        {
+          "name": "negative",
+          "expected": [
+            -3,
+            -2
+          ],
+          "status": "failed",
+          "actual": [
+            -2,
+            -3
+          ],
+          "seconds": 0.0422
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "exact",
+          "expected": [
+            3,
+            0,
+            9
+          ],
+          "status": "passed",
+          "actual": [
+            3,
+            0,
+            9
+          ],
+          "seconds": 0.0459
+        },
+        {
+          "name": "zeros",
+          "expected": [
+            0,
+            0
+          ],
+          "status": "passed",
+          "actual": [
+            0,
+            0
+          ],
+          "seconds": 0.0467
+        },
+        {
+          "name": "empty",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0531
+        }
+      ]
+    },
+    {
+      "id": "fix-revisions",
+      "commit": "22d3575c68a22ef7e997692929bfa1eb2e3f2133",
+      "baseline_verified": true,
+      "fail_to_pass": [
+        {
+          "name": "moves_and_cancels",
+          "expected": {
+            "2": 9
+          },
+          "status": "failed",
+          "actual": {
+            "1": 10
+          },
+          "seconds": 0.0419
+        },
+        {
+          "name": "reinstated",
+          "expected": {
+            "2": 2
+          },
+          "status": "failed",
+          "actual": {
+            "1": 5
+          },
+          "seconds": 0.0403
+        },
+        {
+          "name": "same_day_revision",
+          "expected": {
+            "1": 0
+          },
+          "status": "failed",
+          "actual": {
+            "1": -1
+          },
+          "seconds": 0.0405
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "unique",
+          "expected": {
+            "1": 0,
+            "2": 8
+          },
+          "status": "passed",
+          "actual": {
+            "1": 0,
+            "2": 8
+          },
+          "seconds": 0.0411
+        },
+        {
+          "name": "empty",
+          "expected": {},
+          "status": "passed",
+          "actual": {},
+          "seconds": 0.0444
+        }
+      ]
+    },
+    {
+      "id": "fix-aliases",
+      "commit": "bec4f5923e39248dbb1ea4f2669f0cae32594508",
+      "baseline_verified": true,
+      "fail_to_pass": [
+        {
+          "name": "chain",
+          "expected": "product",
+          "status": "failed",
+          "actual": "b",
+          "seconds": 0.0402
+        },
+        {
+          "name": "cycle_tail",
+          "expected": null,
+          "status": "failed",
+          "actual": "b",
+          "seconds": 0.0401
+        },
+        {
+          "name": "self_cycle",
+          "expected": null,
+          "status": "failed",
+          "actual": "a",
+          "seconds": 0.0439
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "direct",
+          "expected": "cyan",
+          "status": "passed",
+          "actual": "cyan",
+          "seconds": 0.0467
+        },
+        {
+          "name": "unrelated",
+          "expected": "",
+          "status": "passed",
+          "actual": "",
+          "seconds": 0.0427
+        }
+      ]
+    },
+    {
+      "id": "fix-average",
+      "commit": "a3c75ae6c3630085c4ce3a2a425e6bc7ab16bb9b",
+      "baseline_verified": true,
+      "fail_to_pass": [
+        {
+          "name": "missing_values",
+          "expected": [
+            2.0,
+            2.0,
+            4.0,
+            4.0,
+            null
+          ],
+          "status": "failed",
+          "actual": [
+            2.0,
+            1.0,
+            2.0,
+            2.0,
+            null
+          ],
+          "seconds": 0.043
+        },
+        {
+          "name": "negative_and_zero",
+          "expected": [
+            -6.0,
+            -6.0,
+            -3.0,
+            1.5
+          ],
+          "status": "failed",
+          "actual": [
+            -6.0,
+            -3.0,
+            -2.0,
+            1.0
+          ],
+          "seconds": 0.0477
+        },
+        {
+          "name": "partial",
+          "expected": [
+            null,
+            4.0
+          ],
+          "status": "failed",
+          "actual": [
+            null,
+            2.0
+          ],
+          "seconds": 0.043
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "dense",
+          "expected": [
+            1.0,
+            1.5,
+            2.5,
+            3.5
+          ],
+          "status": "passed",
+          "actual": [
+            1.0,
+            1.5,
+            2.5,
+            3.5
+          ],
+          "seconds": 0.0404
+        },
+        {
+          "name": "nonpositive",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0397
+        },
+        {
+          "name": "empty",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0418
+        }
+      ]
+    },
+    {
+      "id": "fix-compact",
+      "commit": "98d742fc6c6e3a22c3a0674cff124ecb67a66694",
+      "baseline_verified": true,
+      "fail_to_pass": [
+        {
+          "name": "zero_then_reactivated",
+          "expected": [
+            [
+              "A",
+              2
+            ],
+            [
+              "B",
+              3
+            ],
+            [
+              "C",
+              8
+            ]
+          ],
+          "status": "failed",
+          "actual": [
+            [
+              "B",
+              3
+            ],
+            [
+              "C",
+              8
+            ],
+            [
+              "A",
+              2
+            ]
+          ],
+          "seconds": 0.0424
+        },
+        {
+          "name": "first_event_is_zero",
+          "expected": [
+            [
+              "A",
+              -3
+            ],
+            [
+              "B",
+              1
+            ]
+          ],
+          "status": "failed",
+          "actual": [
+            [
+              "B",
+              1
+            ],
+            [
+              "A",
+              -3
+            ]
+          ],
+          "seconds": 0.0411
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "regular_rows",
+          "expected": [
+            [
+              "A",
+              5
+            ],
+            [
+              "C",
+              -1
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "A",
+              5
+            ],
+            [
+              "C",
+              -1
+            ]
+          ],
+          "seconds": 0.0399
+        },
+        {
+          "name": "cancel_only",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0475
+        },
+        {
+          "name": "empty",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0428
+        }
+      ]
+    }
+  ],
+  "all_verified": true
+}

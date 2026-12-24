@@ -1,0 +1,33 @@
+diff --git a/weekly_amounts.py b/weekly_amounts.py
+index 8732028..697bbb4 100644
+--- a/weekly_amounts.py
++++ b/weekly_amounts.py
+@@ -1,10 +1,24 @@
+-from datetime import datetime
++from datetime import datetime, timedelta
+ 
+ def weekly_totals(rows):
+     totals = {}
+     for timestamp, minutes, amount in rows:
+-        local = datetime.fromisoformat(timestamp)
+-        week = local.isocalendar().week
+-        label = f"{local.year:04d}-W{week:02d}"
++        # 解析本地时间
++        local_dt = datetime.fromisoformat(timestamp)
++        
++        # 将本地时间转换为 UTC 时间
++        # 偏移分钟定义为：本地时间 - UTC 时间 = minutes
++        # 因此：UTC 时间 = 本地时间 - minutes
++        utc_dt = local_dt - timedelta(minutes=minutes)
++        
++        # 获取 ISO 周信息 (周一为第一天)
++        # isocalendar() 返回 (year, week_number, weekday)
++        iso_year, iso_week, _ = utc_dt.isocalendar()
++        
++        # 格式化键为 YYYY-Www
++        label = f"{iso_year:04d}-W{iso_week:02d}"
++        
++        # 累加金额
+         totals[label] = totals.get(label, 0) + amount
++        
+     return totals

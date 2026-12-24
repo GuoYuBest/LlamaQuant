@@ -1,0 +1,46 @@
+diff --git a/pipeline_waves.py b/pipeline_waves.py
+index 8a88da9..12c4f96 100644
+--- a/pipeline_waves.py
++++ b/pipeline_waves.py
+@@ -1,16 +1,32 @@
+ def schedule_waves(tasks):
+-    names = {name for name, _ in tasks}
+-    pending = {name: set(deps) & names for name, deps in tasks}
++    # 提取所有任务名称
++    all_task_names = {name for name, _ in tasks}
++    
++    # 初始化待处理任务：仅保留在任务清单中存在的依赖项
++    # 如果依赖项不在清单中，它永远不会被“完成”，因此逻辑上它永远无法被满足
++    pending = {name: set(deps) & all_task_names for name, deps in tasks}
++    
+     waves = []
++    
+     while pending:
+-        ready = sorted(name for name, deps in pending.items() if not deps)
++        # 找出当前所有依赖已完成（集合为空）的任务
++        ready = sorted([name for name, deps in pending.items() if not deps])
++        
++        # 如果没有任何任务可以执行，说明进入了循环依赖或存在无法满足的外部依赖
+         if not ready:
+-            waves.append(sorted(pending))
+-            pending.clear()
+-            break
++            # 将剩余所有任务放入 blocked
++            blocked = sorted(pending.keys())
++            return {"waves": waves, "blocked": blocked}
++        
++        # 记录当前轮次
+         waves.append(ready)
++        
++        # 从 pending 中移除已完成的任务
+         for name in ready:
+             del pending[name]
+-        for deps in pending.values():
+-            deps.difference_update(ready)
+-    return {"waves": waves, "blocked": sorted(pending)}
++            
++        # 更新剩余任务的依赖状态
++        for name in pending:
++            pending[name].difference_update(ready)
++            
++    return {"waves": waves, "blocked": []}

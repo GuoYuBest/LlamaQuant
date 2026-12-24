@@ -1,0 +1,24 @@
+diff --git a/paint_regions.py b/paint_regions.py
+index 3569a87..f46d8f1 100644
+--- a/paint_regions.py
++++ b/paint_regions.py
+@@ -13,13 +13,12 @@ def find_regions(grid):
+             while todo:
+                 r, c = todo.pop()
+                 cells.append((r, c))
+-                for dr in (-1, 0, 1):
+-                    for dc in (-1, 0, 1):
+-                        nr, nc = r + dr, c + dc
+-                        if (0 <= nr < height and 0 <= nc < width
+-                            and (nr, nc) not in seen and grid[nr][nc] == kind):
+-                            seen.add((nr, nc))
+-                            todo.append((nr, nc))
++                for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
++                    nr, nc = r + dr, c + dc
++                    if (0 <= nr < height and 0 <= nc < width
++                        and (nr, nc) not in seen and grid[nr][nc] == kind):
++                        seen.add((nr, nc))
++                        todo.append((nr, nc))
+             rs, cs = zip(*cells)
+             result.append({"kind": kind, "count": len(cells), "box": [min(rs), min(cs), max(rs), max(cs)]})
+     return result

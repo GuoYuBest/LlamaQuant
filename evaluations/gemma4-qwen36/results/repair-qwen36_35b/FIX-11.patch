@@ -1,0 +1,51 @@
+diff --git a/editor_history.py b/editor_history.py
+index 3148866..2e449c9 100644
+--- a/editor_history.py
++++ b/editor_history.py
+@@ -6,18 +6,41 @@ def replay(commands):
+         action = command[0]
+         if action == "undo":
+             if undo:
++                # Save current state to redo stack before undoing
+                 redo.append(state)
++                # Pop the previous state from undo stack
+                 state = undo.pop()
+         elif action == "redo":
+             if redo:
++                # Save current state to undo stack before redoing
+                 undo.append(state)
++                # Pop the next state from redo stack
+                 state = redo.pop()
+-        else:
++        elif action == "set":
++            key = command[1]
++            value = command[2]
++            # Check if the key already has the same value (no-op)
++            if key in state and state[key] == value:
++                continue
++            # Record the current state in undo stack
+             undo.append(state)
++            # Create a new state dict to avoid modifying the previous one
+             state = dict(state)
+-            if action == "set":
+-                state[command[1]] = command[2]
+-            else:
+-                state.pop(command[1], None)
++            # Set the key-value pair
++            state[key] = value
++            # Clear redo stack
++            redo.clear()
++        elif action == "delete":
++            key = command[1]
++            # Check if the key exists (no-op if not)
++            if key not in state:
++                continue
++            # Record the current state in undo stack
++            undo.append(state)
++            # Create a new state dict to avoid modifying the previous one
++            state = dict(state)
++            # Delete the key
++            del state[key]
++            # Clear redo stack
+             redo.clear()
+     return state

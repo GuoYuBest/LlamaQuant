@@ -1,0 +1,1989 @@
+{
+  "approved_stage_sha256": "bc4bf8ed355b134c2b5986685ebdc2a7bd46ad7b7c73cf224bd7b9717bbf6090",
+  "git_version": "git version 2.55.0.windows.4",
+  "python_version": "3.14.4",
+  "test_timeout_seconds": 5,
+  "cases": [
+    {
+      "id": "FIX-01",
+      "commit": "b600ac93ade36f7c6542d3e5a3bfce0dff82ab8e",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 2
+      },
+      "status": "test_failed",
+      "fail_to_pass": [
+        {
+          "name": "unknown_and_descendant",
+          "expected": {
+            "waves": [
+              [
+                "work"
+              ]
+            ],
+            "blocked": [
+              "broken",
+              "child"
+            ]
+          },
+          "status": "failed",
+          "actual": {
+            "waves": [
+              [
+                "broken",
+                "work"
+              ],
+              [
+                "child"
+              ]
+            ],
+            "blocked": []
+          },
+          "seconds": 0.0423
+        },
+        {
+          "name": "cycle_and_descendant",
+          "expected": {
+            "waves": [
+              [
+                "v"
+              ]
+            ],
+            "blocked": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          "status": "passed",
+          "actual": {
+            "waves": [
+              [
+                "v"
+              ]
+            ],
+            "blocked": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          "seconds": 0.0418
+        },
+        {
+          "name": "self_dependency",
+          "expected": {
+            "waves": [
+              [
+                "y"
+              ],
+              [
+                "z"
+              ]
+            ],
+            "blocked": [
+              "x"
+            ]
+          },
+          "status": "passed",
+          "actual": {
+            "waves": [
+              [
+                "y"
+              ],
+              [
+                "z"
+              ]
+            ],
+            "blocked": [
+              "x"
+            ]
+          },
+          "seconds": 0.0465
+        },
+        {
+          "name": "all_unknown",
+          "expected": {
+            "waves": [],
+            "blocked": [
+              "ay",
+              "yx"
+            ]
+          },
+          "status": "failed",
+          "actual": {
+            "waves": [
+              [
+                "ay",
+                "yx"
+              ]
+            ],
+            "blocked": []
+          },
+          "seconds": 0.0444
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "fork_with_duplicate_deps",
+          "expected": {
+            "waves": [
+              [
+                "a"
+              ],
+              [
+                "b",
+                "c"
+              ],
+              [
+                "d"
+              ]
+            ],
+            "blocked": []
+          },
+          "status": "passed",
+          "actual": {
+            "waves": [
+              [
+                "a"
+              ],
+              [
+                "b",
+                "c"
+              ],
+              [
+                "d"
+              ]
+            ],
+            "blocked": []
+          },
+          "seconds": 0.0569
+        },
+        {
+          "name": "empty",
+          "expected": {
+            "waves": [],
+            "blocked": []
+          },
+          "status": "passed",
+          "actual": {
+            "waves": [],
+            "blocked": []
+          },
+          "seconds": 0.0419
+        }
+      ],
+      "seconds": 0.5747
+    },
+    {
+      "id": "FIX-02",
+      "commit": "a37619a818391a01a733bda43aa84fbb868a7d5c",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "expiry_boundary_and_shortage",
+          "expected": {
+            "issued": [
+              [
+                "fresh",
+                2
+              ]
+            ],
+            "short": 3
+          },
+          "status": "passed",
+          "actual": {
+            "issued": [
+              [
+                "fresh",
+                2
+              ]
+            ],
+            "short": 3
+          },
+          "seconds": 0.0419
+        },
+        {
+          "name": "finite_first",
+          "expected": {
+            "issued": [
+              [
+                "soon",
+                2
+              ],
+              [
+                "later",
+                1
+              ]
+            ],
+            "short": 0
+          },
+          "status": "passed",
+          "actual": {
+            "issued": [
+              [
+                "soon",
+                2
+              ],
+              [
+                "later",
+                1
+              ]
+            ],
+            "short": 0
+          },
+          "seconds": 0.0409
+        },
+        {
+          "name": "lot_order_on_tie",
+          "expected": {
+            "issued": [
+              [
+                "a",
+                3
+              ],
+              [
+                "aa",
+                1
+              ]
+            ],
+            "short": 0
+          },
+          "status": "passed",
+          "actual": {
+            "issued": [
+              [
+                "a",
+                3
+              ],
+              [
+                "aa",
+                1
+              ]
+            ],
+            "short": 0
+          },
+          "seconds": 0.0542
+        },
+        {
+          "name": "unlimited_and_zero_lot",
+          "expected": {
+            "issued": [
+              [
+                "b",
+                2
+              ]
+            ],
+            "short": 0
+          },
+          "status": "passed",
+          "actual": {
+            "issued": [
+              [
+                "b",
+                2
+              ]
+            ],
+            "short": 0
+          },
+          "seconds": 0.0425
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "already_ordered",
+          "expected": {
+            "issued": [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                3
+              ]
+            ],
+            "short": 4
+          },
+          "status": "passed",
+          "actual": {
+            "issued": [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                3
+              ]
+            ],
+            "short": 4
+          },
+          "seconds": 0.0588
+        },
+        {
+          "name": "zero_amount",
+          "expected": {
+            "issued": [],
+            "short": 0
+          },
+          "status": "passed",
+          "actual": {
+            "issued": [],
+            "short": 0
+          },
+          "seconds": 0.0403
+        }
+      ],
+      "seconds": 0.6031
+    },
+    {
+      "id": "FIX-03",
+      "commit": "0c6b36a74ee90206773fb8ae2d12dabd253da89d",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 2
+      },
+      "status": "test_failed",
+      "fail_to_pass": [
+        {
+          "name": "deep_retention",
+          "expected": {
+            "cfg": {
+              "a": 1,
+              "b": {
+                "m": 4,
+                "n": 3
+              }
+            }
+          },
+          "status": "passed",
+          "actual": {
+            "cfg": {
+              "a": 1,
+              "b": {
+                "m": 4,
+                "n": 3
+              }
+            }
+          },
+          "seconds": 0.0441
+        },
+        {
+          "name": "remove_nested_missing",
+          "expected": {
+            "cfg": {
+              "b": 2
+            }
+          },
+          "status": "passed",
+          "actual": {
+            "cfg": {
+              "b": 2
+            }
+          },
+          "seconds": 0.0434
+        },
+        {
+          "name": "object_after_scalar",
+          "expected": {
+            "cfg": {
+              "nested": {}
+            }
+          },
+          "status": "failed",
+          "actual": {
+            "cfg": {
+              "removed": null,
+              "nested": {
+                "drop": null
+              }
+            }
+          },
+          "seconds": 0.0408
+        },
+        {
+          "name": "later_tombstone_and_existing_null",
+          "expected": {
+            "a": {
+              "x": null,
+              "z": [
+                null
+              ]
+            }
+          },
+          "status": "passed",
+          "actual": {
+            "a": {
+              "x": null,
+              "z": [
+                null
+              ]
+            }
+          },
+          "seconds": 0.0416
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "shallow_remove_and_replace",
+          "expected": {
+            "items": [
+              {
+                "v": null
+              },
+              null
+            ],
+            "keep": null
+          },
+          "status": "passed",
+          "actual": {
+            "items": [
+              {
+                "v": null
+              },
+              null
+            ],
+            "keep": null
+          },
+          "seconds": 0.0406
+        },
+        {
+          "name": "empty_overlays",
+          "expected": {
+            "a": 1,
+            "nested": [
+              null,
+              {
+                "x": 2
+              }
+            ]
+          },
+          "status": "passed",
+          "actual": {
+            "a": 1,
+            "nested": [
+              null,
+              {
+                "x": 2
+              }
+            ]
+          },
+          "seconds": 0.0415
+        }
+      ],
+      "seconds": 0.5445
+    },
+    {
+      "id": "FIX-04",
+      "commit": "09d22701a974560f7f5ccbb38efe355d248d0086",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 5,
+        "pass_to_pass": 2
+      },
+      "status": "test_failed",
+      "fail_to_pass": [
+        {
+          "name": "quoted_delimiter",
+          "expected": [
+            "source",
+            "red,blue",
+            "ok"
+          ],
+          "status": "failed",
+          "actual": [
+            "source",
+            "red,blue",
+            "",
+            "ok"
+          ],
+          "seconds": 0.0397
+        },
+        {
+          "name": "escaped_quotes",
+          "expected": [
+            "a\"a",
+            "b",
+            "\""
+          ],
+          "status": "failed",
+          "actual": [
+            "a\"a",
+            "",
+            "b",
+            "\"",
+            ""
+          ],
+          "seconds": 0.04
+        },
+        {
+          "name": "edge_empty_fields",
+          "expected": [
+            "",
+            "",
+            "x",
+            "",
+            ""
+          ],
+          "status": "failed",
+          "actual": [
+            "",
+            "",
+            "x",
+            "",
+            "",
+            ""
+          ],
+          "seconds": 0.057
+        },
+        {
+          "name": "raw_spaces",
+          "expected": [
+            "  a ",
+            " b ",
+            " c "
+          ],
+          "status": "passed",
+          "actual": [
+            "  a ",
+            " b ",
+            " c "
+          ],
+          "seconds": 0.0413
+        },
+        {
+          "name": "empty_record",
+          "expected": [
+            ""
+          ],
+          "status": "passed",
+          "actual": [
+            ""
+          ],
+          "seconds": 0.0405
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "regular_columns",
+          "expected": [
+            "a",
+            "123",
+            "中文"
+          ],
+          "status": "passed",
+          "actual": [
+            "a",
+            "123",
+            "中文"
+          ],
+          "seconds": 0.0413
+        },
+        {
+          "name": "quoted_plain",
+          "expected": [
+            "red",
+            "green"
+          ],
+          "status": "failed",
+          "actual": [
+            "red",
+            "",
+            "green"
+          ],
+          "seconds": 0.0409
+        }
+      ],
+      "seconds": 0.5841
+    },
+    {
+      "id": "FIX-05",
+      "commit": "b30e67a660d80e2f501ca00beb34901df97596e5",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "interleaved_users",
+          "expected": [
+            [
+              "a",
+              0,
+              3,
+              2
+            ],
+            [
+              "b",
+              1,
+              1,
+              1
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "a",
+              0,
+              3,
+              2
+            ],
+            [
+              "b",
+              1,
+              1,
+              1
+            ]
+          ],
+          "seconds": 0.0432
+        },
+        {
+          "name": "inclusive_idle",
+          "expected": [
+            [
+              "a",
+              1,
+              1,
+              1
+            ],
+            [
+              "a",
+              5,
+              6,
+              2
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "a",
+              1,
+              1,
+              1
+            ],
+            [
+              "a",
+              5,
+              6,
+              2
+            ]
+          ],
+          "seconds": 0.0396
+        },
+        {
+          "name": "duplicate_events",
+          "expected": [
+            [
+              "a",
+              1,
+              2,
+              2
+            ],
+            [
+              "a",
+              7,
+              7,
+              1
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "a",
+              1,
+              2,
+              2
+            ],
+            [
+              "a",
+              7,
+              7,
+              1
+            ]
+          ],
+          "seconds": 0.0412
+        },
+        {
+          "name": "same_start_name_order",
+          "expected": [
+            [
+              "a",
+              3,
+              3,
+              1
+            ],
+            [
+              "z",
+              3,
+              3,
+              1
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "a",
+              3,
+              3,
+              1
+            ],
+            [
+              "z",
+              3,
+              3,
+              1
+            ]
+          ],
+          "seconds": 0.0431
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "single_user_runs",
+          "expected": [
+            [
+              "a",
+              1,
+              3,
+              2
+            ],
+            [
+              "a",
+              9,
+              9,
+              1
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "a",
+              1,
+              3,
+              2
+            ],
+            [
+              "a",
+              9,
+              9,
+              1
+            ]
+          ],
+          "seconds": 0.0411
+        },
+        {
+          "name": "empty_events",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0399
+        }
+      ],
+      "seconds": 0.5459
+    },
+    {
+      "id": "FIX-06",
+      "commit": "508e1f176e700842a23f759064cbaec2d017eb82",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 5,
+        "pass_to_pass": 2
+      },
+      "status": "test_failed",
+      "fail_to_pass": [
+        {
+          "name": "unordered_queries",
+          "expected": [
+            "new",
+            "old",
+            null,
+            "new"
+          ],
+          "status": "passed",
+          "actual": [
+            "new",
+            "old",
+            null,
+            "new"
+          ],
+          "seconds": 0.0401
+        },
+        {
+          "name": "last_at_same_time",
+          "expected": [
+            "b",
+            "a",
+            "a"
+          ],
+          "status": "passed",
+          "actual": [
+            "b",
+            "a",
+            "a"
+          ],
+          "seconds": 0.0401
+        },
+        {
+          "name": "null_clears_previous",
+          "expected": [
+            "x",
+            null,
+            null,
+            "y"
+          ],
+          "status": "passed",
+          "actual": [
+            "x",
+            null,
+            null,
+            "y"
+          ],
+          "seconds": 0.0409
+        },
+        {
+          "name": "inclusive_age",
+          "expected": [
+            "x",
+            "x",
+            null
+          ],
+          "status": "failed",
+          "actual": [
+            "x",
+            null,
+            null
+          ],
+          "seconds": 0.0404
+        },
+        {
+          "name": "zero_age",
+          "expected": [
+            null,
+            "x",
+            null
+          ],
+          "status": "failed",
+          "actual": [
+            null,
+            null,
+            null
+          ],
+          "seconds": 0.0417
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "simple_timeline",
+          "expected": [
+            null,
+            "a",
+            "b",
+            null
+          ],
+          "status": "passed",
+          "actual": [
+            null,
+            "a",
+            "b",
+            null
+          ],
+          "seconds": 0.0425
+        },
+        {
+          "name": "no_events",
+          "expected": [
+            null,
+            null
+          ],
+          "status": "passed",
+          "actual": [
+            null,
+            null
+          ],
+          "seconds": 0.0576
+        }
+      ],
+      "seconds": 0.6009
+    },
+    {
+      "id": "FIX-07",
+      "commit": "e3a80fdffccb2dc30cdbcc1996639fbad4fd77b4",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "round_after_grouping",
+          "expected": {
+            "net": 15,
+            "fee": 2,
+            "total": 17
+          },
+          "status": "passed",
+          "actual": {
+            "net": 15,
+            "fee": 2,
+            "total": 17
+          },
+          "seconds": 0.0419
+        },
+        {
+          "name": "half_round_up",
+          "expected": {
+            "net": 5,
+            "fee": 1,
+            "total": 6
+          },
+          "status": "passed",
+          "actual": {
+            "net": 5,
+            "fee": 1,
+            "total": 6
+          },
+          "seconds": 0.0417
+        },
+        {
+          "name": "excess_discount",
+          "expected": {
+            "net": 24,
+            "fee": 2,
+            "total": 26
+          },
+          "status": "passed",
+          "actual": {
+            "net": 24,
+            "fee": 2,
+            "total": 26
+          },
+          "seconds": 0.0672
+        },
+        {
+          "name": "round_categories_independently",
+          "expected": {
+            "net": 4,
+            "fee": 2,
+            "total": 6
+          },
+          "status": "passed",
+          "actual": {
+            "net": 4,
+            "fee": 2,
+            "total": 6
+          },
+          "seconds": 0.0521
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "whole_cent_and_missing_rate",
+          "expected": {
+            "net": 110,
+            "fee": 8,
+            "total": 118
+          },
+          "status": "passed",
+          "actual": {
+            "net": 110,
+            "fee": 8,
+            "total": 118
+          },
+          "seconds": 0.0415
+        },
+        {
+          "name": "empty_lines",
+          "expected": {
+            "net": 0,
+            "fee": 0,
+            "total": 0
+          },
+          "status": "passed",
+          "actual": {
+            "net": 0,
+            "fee": 0,
+            "total": 0
+          },
+          "seconds": 0.0408
+        }
+      ],
+      "seconds": 0.5879
+    },
+    {
+      "id": "FIX-08",
+      "commit": "0a1b8d8c33bb697d7723484edb0d6cbc419070f8",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "latest_score_replaces",
+          "expected": [
+            [
+              "a",
+              4
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "a",
+              4
+            ]
+          ],
+          "seconds": 0.0547
+        },
+        {
+          "name": "missing_required_metric",
+          "expected": [
+            [
+              "b",
+              5
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "b",
+              5
+            ]
+          ],
+          "seconds": 0.042
+        },
+        {
+          "name": "first_required_breaks_tie",
+          "expected": [
+            [
+              "z",
+              10
+            ],
+            [
+              "a",
+              10
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "z",
+              10
+            ],
+            [
+              "a",
+              10
+            ]
+          ],
+          "seconds": 0.0453
+        },
+        {
+          "name": "required_priority_order",
+          "expected": [
+            [
+              "z",
+              10
+            ],
+            [
+              "a",
+              10
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "z",
+              10
+            ],
+            [
+              "a",
+              10
+            ]
+          ],
+          "seconds": 0.0417
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "all_scores_tie_name_order",
+          "expected": [
+            [
+              "a",
+              2
+            ],
+            [
+              "z",
+              2
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "a",
+              2
+            ],
+            [
+              "z",
+              2
+            ]
+          ],
+          "seconds": 0.0423
+        },
+        {
+          "name": "non_tied_totals",
+          "expected": [
+            [
+              "z",
+              8
+            ],
+            [
+              "a",
+              3
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "z",
+              8
+            ],
+            [
+              "a",
+              3
+            ]
+          ],
+          "seconds": 0.0425
+        }
+      ],
+      "seconds": 0.5478
+    },
+    {
+      "id": "FIX-09",
+      "commit": "eab45eb9a51b4cfd486dbe264a7b5e155a610898",
+      "patch_applied": false,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 3
+      },
+      "status": "truncated",
+      "reason": "Generation reached the token limit."
+    },
+    {
+      "id": "FIX-10",
+      "commit": "3a443b259f22ba400d2bb11b6ca8ba6053a864f1",
+      "patch_applied": false,
+      "expected_tests": {
+        "fail_to_pass": 6,
+        "pass_to_pass": 2
+      },
+      "status": "truncated",
+      "reason": "Generation reached the token limit."
+    },
+    {
+      "id": "FIX-11",
+      "commit": "7dc04f4e1623e9b74adb9f90cfc384b47f385f49",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "same_value_not_a_history_step",
+          "expected": {},
+          "status": "passed",
+          "actual": {},
+          "seconds": 0.0402
+        },
+        {
+          "name": "missing_delete_not_a_history_step",
+          "expected": {},
+          "status": "passed",
+          "actual": {},
+          "seconds": 0.04
+        },
+        {
+          "name": "redo_survives_noop_delete",
+          "expected": {
+            "x": 2
+          },
+          "status": "passed",
+          "actual": {
+            "x": 2
+          },
+          "seconds": 0.0408
+        },
+        {
+          "name": "redo_survives_noop_set",
+          "expected": {
+            "a": 2
+          },
+          "status": "passed",
+          "actual": {
+            "a": 2
+          },
+          "seconds": 0.0496
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "redo_invalidated_by_edit",
+          "expected": {
+            "a": 1,
+            "c": 0
+          },
+          "status": "passed",
+          "actual": {
+            "a": 1,
+            "c": 0
+          },
+          "seconds": 0.0408
+        },
+        {
+          "name": "ordered_undo_and_redo",
+          "expected": {
+            "x": 1
+          },
+          "status": "passed",
+          "actual": {
+            "x": 1
+          },
+          "seconds": 0.0417
+        }
+      ],
+      "seconds": 0.5596
+    },
+    {
+      "id": "FIX-12",
+      "commit": "fe8575cabaf8e184f4feb98ff3c8c11e099f9ad3",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "previous_week_year",
+          "expected": {
+            "2020-W53": 2
+          },
+          "status": "passed",
+          "actual": {
+            "2020-W53": 2
+          },
+          "seconds": 0.0421
+        },
+        {
+          "name": "following_week_year",
+          "expected": {
+            "2019-W01": 3
+          },
+          "status": "passed",
+          "actual": {
+            "2019-W01": 3
+          },
+          "seconds": 0.041
+        },
+        {
+          "name": "positive_offset_previous_sunday",
+          "expected": {
+            "2026-W01": 10
+          },
+          "status": "passed",
+          "actual": {
+            "2026-W01": 10
+          },
+          "seconds": 0.0409
+        },
+        {
+          "name": "negative_offset_next_monday",
+          "expected": {
+            "2026-W02": -3
+          },
+          "status": "passed",
+          "actual": {
+            "2026-W02": -3
+          },
+          "seconds": 0.042
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "non_edge_and_zero_net",
+          "expected": {
+            "2026-W23": 0
+          },
+          "status": "passed",
+          "actual": {
+            "2026-W23": 0
+          },
+          "seconds": 0.0433
+        },
+        {
+          "name": "empty_input",
+          "expected": {},
+          "status": "passed",
+          "actual": {},
+          "seconds": 0.041
+        }
+      ],
+      "seconds": 0.5304
+    },
+    {
+      "id": "FIX-13",
+      "commit": "8882cb3e2af51603775513ab107bba5a033dc4f0",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 3
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "start_within_run",
+          "expected": [
+            [
+              3,
+              "x"
+            ],
+            [
+              2,
+              "y"
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              3,
+              "x"
+            ],
+            [
+              2,
+              "y"
+            ]
+          ],
+          "seconds": 0.0402
+        },
+        {
+          "name": "merge_equal_cropped_neighbors",
+          "expected": [
+            [
+              5,
+              "a"
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              5,
+              "a"
+            ]
+          ],
+          "seconds": 0.0406
+        },
+        {
+          "name": "zeros_between_equal_runs",
+          "expected": [
+            [
+              5,
+              "a"
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              5,
+              "a"
+            ]
+          ],
+          "seconds": 0.0395
+        },
+        {
+          "name": "large_run_two_cuts",
+          "expected": [
+            [
+              2,
+              "q"
+            ],
+            [
+              1,
+              "r"
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              2,
+              "q"
+            ],
+            [
+              1,
+              "r"
+            ]
+          ],
+          "seconds": 0.0524
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "take_aligned_slice",
+          "expected": [
+            [
+              2,
+              "b"
+            ],
+            [
+              1,
+              "c"
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              2,
+              "b"
+            ],
+            [
+              1,
+              "c"
+            ]
+          ],
+          "seconds": 0.0422
+        },
+        {
+          "name": "zero_width",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0413
+        },
+        {
+          "name": "after_last_run",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0401
+        }
+      ],
+      "seconds": 0.6193
+    },
+    {
+      "id": "FIX-14",
+      "commit": "97ef6aac00671e72e63db5f059a2b3527ddd8797",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 5,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "multi_digit_segment",
+          "expected": "1.10",
+          "status": "passed",
+          "actual": "1.10",
+          "seconds": 0.0408
+        },
+        {
+          "name": "stable_after_candidate",
+          "expected": "2.1.0",
+          "status": "passed",
+          "actual": "2.1.0",
+          "seconds": 0.0418
+        },
+        {
+          "name": "numeric_candidate",
+          "expected": "2.1.0-rc.11",
+          "status": "passed",
+          "actual": "2.1.0-rc.11",
+          "seconds": 0.0424
+        },
+        {
+          "name": "tail_zero_tie_first",
+          "expected": "1.2",
+          "status": "passed",
+          "actual": "1.2",
+          "seconds": 0.0482
+        },
+        {
+          "name": "leading_zero_components",
+          "expected": "01.9.0",
+          "status": "passed",
+          "actual": "01.9.0",
+          "seconds": 0.0418
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "newer_candidate_base",
+          "expected": "3.1-rc.1",
+          "status": "passed",
+          "actual": "3.1-rc.1",
+          "seconds": 0.0569
+        },
+        {
+          "name": "empty_input",
+          "expected": null,
+          "status": "passed",
+          "actual": null,
+          "seconds": 0.0411
+        }
+      ],
+      "seconds": 0.6229
+    },
+    {
+      "id": "FIX-15",
+      "commit": "b4c1936c975480a189d6beb2354a7745501538f5",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 4,
+        "pass_to_pass": 3
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "two_diagonal_only",
+          "expected": [
+            {
+              "kind": "A",
+              "count": 1,
+              "box": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "A",
+              "count": 1,
+              "box": [
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "status": "passed",
+          "actual": [
+            {
+              "kind": "A",
+              "count": 1,
+              "box": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "A",
+              "count": 1,
+              "box": [
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "seconds": 0.0433
+        },
+        {
+          "name": "component_and_diagonal_leaf",
+          "expected": [
+            {
+              "kind": "A",
+              "count": 3,
+              "box": [
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "kind": "A",
+              "count": 1,
+              "box": [
+                2,
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "status": "passed",
+          "actual": [
+            {
+              "kind": "A",
+              "count": 3,
+              "box": [
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "kind": "A",
+              "count": 1,
+              "box": [
+                2,
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "seconds": 0.0437
+        },
+        {
+          "name": "checkerboard_ring",
+          "expected": [
+            {
+              "kind": "B",
+              "count": 1,
+              "box": [
+                0,
+                1,
+                0,
+                1
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 1,
+              "box": [
+                1,
+                0,
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 1,
+              "box": [
+                1,
+                2,
+                1,
+                2
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 1,
+              "box": [
+                2,
+                1,
+                2,
+                1
+              ]
+            }
+          ],
+          "status": "passed",
+          "actual": [
+            {
+              "kind": "B",
+              "count": 1,
+              "box": [
+                0,
+                1,
+                0,
+                1
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 1,
+              "box": [
+                1,
+                0,
+                1,
+                0
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 1,
+              "box": [
+                1,
+                2,
+                1,
+                2
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 1,
+              "box": [
+                2,
+                1,
+                2,
+                1
+              ]
+            }
+          ],
+          "seconds": 0.0423
+        },
+        {
+          "name": "different_type_blocks_corner",
+          "expected": [
+            {
+              "kind": "A",
+              "count": 1,
+              "box": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 1,
+              "box": [
+                0,
+                1,
+                0,
+                1
+              ]
+            },
+            {
+              "kind": "A",
+              "count": 1,
+              "box": [
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "status": "passed",
+          "actual": [
+            {
+              "kind": "A",
+              "count": 1,
+              "box": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 1,
+              "box": [
+                0,
+                1,
+                0,
+                1
+              ]
+            },
+            {
+              "kind": "A",
+              "count": 1,
+              "box": [
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "seconds": 0.0412
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "two_types_open_edges",
+          "expected": [
+            {
+              "kind": "A",
+              "count": 3,
+              "box": [
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 2,
+              "box": [
+                1,
+                1,
+                2,
+                1
+              ]
+            }
+          ],
+          "status": "passed",
+          "actual": [
+            {
+              "kind": "A",
+              "count": 3,
+              "box": [
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 2,
+              "box": [
+                1,
+                1,
+                2,
+                1
+              ]
+            }
+          ],
+          "seconds": 0.0435
+        },
+        {
+          "name": "row_major_first_hit",
+          "expected": [
+            {
+              "kind": "A",
+              "count": 2,
+              "box": [
+                0,
+                1,
+                0,
+                2
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 5,
+              "box": [
+                1,
+                0,
+                2,
+                2
+              ]
+            }
+          ],
+          "status": "passed",
+          "actual": [
+            {
+              "kind": "A",
+              "count": 2,
+              "box": [
+                0,
+                1,
+                0,
+                2
+              ]
+            },
+            {
+              "kind": "B",
+              "count": 5,
+              "box": [
+                1,
+                0,
+                2,
+                2
+              ]
+            }
+          ],
+          "seconds": 0.056
+        },
+        {
+          "name": "only_empty_cells",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0411
+        }
+      ],
+      "seconds": 0.609
+    },
+    {
+      "id": "FIX-16",
+      "commit": "c63c545642d3d2eee89538e213767d37a08708ba",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 5,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "replacement_not_reprocessed",
+          "expected": "BC",
+          "status": "passed",
+          "actual": "BC",
+          "seconds": 0.0423
+        },
+        {
+          "name": "longer_rule_before_earlier_short_rule",
+          "expected": "user i",
+          "status": "passed",
+          "actual": "user i",
+          "seconds": 0.0428
+        },
+        {
+          "name": "duplicate_literal_first_rule",
+          "expected": "x!y",
+          "status": "passed",
+          "actual": "x!y",
+          "seconds": 0.0401
+        },
+        {
+          "name": "ignore_empty_pattern",
+          "expected": "a-b",
+          "status": "passed",
+          "actual": "a-b",
+          "seconds": 0.0464
+        },
+        {
+          "name": "longest_nonoverlapping",
+          "expected": "RQ",
+          "status": "passed",
+          "actual": "RQ",
+          "seconds": 0.0414
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "ordinary_literals_and_deletion",
+          "expected": "V-",
+          "status": "passed",
+          "actual": "V-",
+          "seconds": 0.041
+        },
+        {
+          "name": "no_matches",
+          "expected": "safe",
+          "status": "passed",
+          "actual": "safe",
+          "seconds": 0.0391
+        }
+      ],
+      "seconds": 0.5832
+    }
+  ]
+}

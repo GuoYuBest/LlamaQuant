@@ -1,0 +1,388 @@
+{
+  "models": {
+    "gemma4_12b": {
+      "extraction": {
+        "exact": 9,
+        "parsed": 32,
+        "n": 32,
+        "correct_fields": 101,
+        "returned_fields": 151,
+        "required_fields": 151,
+        "precision": 0.6688741721854304,
+        "recall": 0.6688741721854304,
+        "f1": 0.6688741721854304
+      },
+      "qa_standard": {
+        "correct": 1,
+        "n": 36
+      },
+      "qa_open": {
+        "correctness": 0.78125,
+        "completeness": 1.03125
+      },
+      "code_repair": {
+        "solved": 10,
+        "n": 16,
+        "patches_applied": 15,
+        "statuses": {
+          "test_failed": 5,
+          "solved": 10,
+          "truncated": 1
+        },
+        "tests": {
+          "fail_to_pass": {
+            "passed": 60,
+            "expected": 70,
+            "executed": 66
+          },
+          "pass_to_pass": {
+            "passed": 33,
+            "expected": 35,
+            "executed": 33
+          }
+        }
+      },
+      "costs": {
+        "extraction": {
+          "prompt_tokens": 9902,
+          "completion_tokens": 4570,
+          "request_seconds_sum": 1158.789,
+          "length_stops": []
+        },
+        "qa_standard": {
+          "prompt_tokens": 4720,
+          "completion_tokens": 339,
+          "request_seconds_sum": 208.664,
+          "length_stops": [
+            "QA-01",
+            "QA-06",
+            "QA-10",
+            "QA-12",
+            "QA-16",
+            "QA-30",
+            "QA-32"
+          ]
+        },
+        "qa_open": {
+          "prompt_tokens": 2194,
+          "completion_tokens": 2929,
+          "request_seconds_sum": 560.917,
+          "length_stops": [
+            "QA-40"
+          ]
+        },
+        "code_repair": {
+          "prompt_tokens": 4699,
+          "completion_tokens": 7166,
+          "request_seconds_sum": 1355.591,
+          "length_stops": [
+            "FIX-11"
+          ]
+        }
+      },
+      "request_time": {
+        "median_seconds": 24.136,
+        "p95_seconds": 99.751
+      },
+      "tokens": {
+        "input": 21515,
+        "output": 15004
+      },
+      "disk_bytes": 7381383680,
+      "wall_seconds": 841.187,
+      "peak_working_set_bytes": 15453646848,
+      "difficulty": {
+        "extraction": {
+          "medium": {
+            "passed": 5,
+            "n": 16
+          },
+          "hard": {
+            "passed": 4,
+            "n": 16
+          }
+        },
+        "qa_standard": {
+          "medium": {
+            "passed": 0,
+            "n": 18
+          },
+          "hard": {
+            "passed": 1,
+            "n": 18
+          }
+        },
+        "code_repair": {
+          "medium": {
+            "passed": 6,
+            "n": 8
+          },
+          "hard": {
+            "passed": 4,
+            "n": 8
+          }
+        }
+      }
+    },
+    "qwen36_35b": {
+      "extraction": {
+        "exact": 14,
+        "parsed": 32,
+        "n": 32,
+        "correct_fields": 115,
+        "returned_fields": 151,
+        "required_fields": 151,
+        "precision": 0.7615894039735099,
+        "recall": 0.7615894039735099,
+        "f1": 0.7615894039735099
+      },
+      "qa_standard": {
+        "correct": 4,
+        "n": 36
+      },
+      "qa_open": {
+        "correctness": 0.8125,
+        "completeness": 0.875
+      },
+      "code_repair": {
+        "solved": 10,
+        "n": 16,
+        "patches_applied": 14,
+        "statuses": {
+          "test_failed": 4,
+          "solved": 10,
+          "truncated": 2
+        },
+        "tests": {
+          "fail_to_pass": {
+            "passed": 52,
+            "expected": 70,
+            "executed": 60
+          },
+          "pass_to_pass": {
+            "passed": 29,
+            "expected": 35,
+            "executed": 30
+          }
+        }
+      },
+      "costs": {
+        "extraction": {
+          "prompt_tokens": 9496,
+          "completion_tokens": 4302,
+          "request_seconds_sum": 717.245,
+          "length_stops": []
+        },
+        "qa_standard": {
+          "prompt_tokens": 4587,
+          "completion_tokens": 409,
+          "request_seconds_sum": 130.691,
+          "length_stops": [
+            "QA-06",
+            "QA-10",
+            "QA-14",
+            "QA-16",
+            "QA-17",
+            "QA-18",
+            "QA-28",
+            "QA-30",
+            "QA-32",
+            "QA-36"
+          ]
+        },
+        "qa_open": {
+          "prompt_tokens": 2092,
+          "completion_tokens": 3223,
+          "request_seconds_sum": 391.459,
+          "length_stops": [
+            "QA-39",
+            "QA-40",
+            "QA-44"
+          ]
+        },
+        "code_repair": {
+          "prompt_tokens": 4502,
+          "completion_tokens": 7679,
+          "request_seconds_sum": 880.391,
+          "length_stops": [
+            "FIX-09",
+            "FIX-10"
+          ]
+        }
+      },
+      "request_time": {
+        "median_seconds": 16.37,
+        "p95_seconds": 57.788
+      },
+      "tokens": {
+        "input": 20677,
+        "output": 15613
+      },
+      "disk_bytes": 21166770784,
+      "wall_seconds": 546.462,
+      "peak_working_set_bytes": 24953397248,
+      "difficulty": {
+        "extraction": {
+          "medium": {
+            "passed": 7,
+            "n": 16
+          },
+          "hard": {
+            "passed": 7,
+            "n": 16
+          }
+        },
+        "qa_standard": {
+          "medium": {
+            "passed": 3,
+            "n": 18
+          },
+          "hard": {
+            "passed": 1,
+            "n": 18
+          }
+        },
+        "code_repair": {
+          "medium": {
+            "passed": 7,
+            "n": 8
+          },
+          "hard": {
+            "passed": 3,
+            "n": 8
+          }
+        }
+      }
+    }
+  },
+  "paired": {
+    "extraction": {
+      "both": [
+        "EX-03",
+        "EX-04",
+        "EX-17",
+        "EX-19",
+        "EX-21",
+        "EX-26",
+        "EX-32"
+      ],
+      "gemma_only": [
+        "EX-01",
+        "EX-02"
+      ],
+      "qwen_only": [
+        "EX-07",
+        "EX-13",
+        "EX-22",
+        "EX-23",
+        "EX-25",
+        "EX-28",
+        "EX-30"
+      ],
+      "neither": [
+        "EX-05",
+        "EX-06",
+        "EX-08",
+        "EX-09",
+        "EX-10",
+        "EX-11",
+        "EX-12",
+        "EX-14",
+        "EX-15",
+        "EX-16",
+        "EX-18",
+        "EX-20",
+        "EX-24",
+        "EX-27",
+        "EX-29",
+        "EX-31"
+      ]
+    },
+    "qa_standard": {
+      "both": [
+        "QA-35"
+      ],
+      "gemma_only": [],
+      "qwen_only": [
+        "QA-13",
+        "QA-31",
+        "QA-33"
+      ],
+      "neither": [
+        "QA-01",
+        "QA-02",
+        "QA-03",
+        "QA-04",
+        "QA-05",
+        "QA-06",
+        "QA-07",
+        "QA-08",
+        "QA-09",
+        "QA-10",
+        "QA-11",
+        "QA-12",
+        "QA-14",
+        "QA-15",
+        "QA-16",
+        "QA-17",
+        "QA-18",
+        "QA-19",
+        "QA-20",
+        "QA-21",
+        "QA-22",
+        "QA-23",
+        "QA-24",
+        "QA-25",
+        "QA-26",
+        "QA-27",
+        "QA-28",
+        "QA-29",
+        "QA-30",
+        "QA-32",
+        "QA-34",
+        "QA-36"
+      ]
+    },
+    "code_repair": {
+      "both": [
+        "FIX-02",
+        "FIX-07",
+        "FIX-08",
+        "FIX-12",
+        "FIX-13",
+        "FIX-14",
+        "FIX-15",
+        "FIX-16"
+      ],
+      "gemma_only": [
+        "FIX-09",
+        "FIX-10"
+      ],
+      "qwen_only": [
+        "FIX-05",
+        "FIX-11"
+      ],
+      "neither": [
+        "FIX-01",
+        "FIX-03",
+        "FIX-04",
+        "FIX-06"
+      ]
+    }
+  },
+  "judge": {
+    "reviewed_in_both_orders": 16,
+    "agree_on_winner_or_tie": 12,
+    "needs_review": [
+      "QA-39",
+      "QA-50",
+      "QA-51",
+      "QA-52"
+    ],
+    "qwen_win_tie_loss": {
+      "win": 3,
+      "tie": 6,
+      "loss": 3
+    }
+  }
+}

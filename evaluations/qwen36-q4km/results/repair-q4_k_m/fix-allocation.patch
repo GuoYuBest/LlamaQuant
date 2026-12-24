@@ -1,0 +1,37 @@
+diff --git a/cent_allocation.py b/cent_allocation.py
+index 54abc2b..2156517 100644
+--- a/cent_allocation.py
++++ b/cent_allocation.py
+@@ -4,8 +4,30 @@ def allocate(total, weights):
+     weight_sum = sum(weights)
+     if weight_sum == 0:
+         return [0] * len(weights)
++    
++    # Handle negative total by working with absolute value and negating result
++    if total < 0:
++        return [-x for x in allocate(-total, weights)]
++    
++    # Calculate base amounts using integer division (floor)
+     amounts = [total * weight // weight_sum for weight in weights]
++    
++    # Calculate remaining amount to distribute
+     remaining = total - sum(amounts)
+-    for index in range(remaining):
+-        amounts[index] += 1
++    
++    # We need to distribute 'remaining' extra units.
++    # The remainder for each weight is (total * weight) % weight_sum.
++    # We want to give +1 to the positions with the largest remainders.
++    # If remainders are equal, prefer earlier positions (smaller index).
++    
++    if remaining > 0:
++        # Create list of (remainder, index) for sorting
++        # We want descending remainder, then ascending index for tie-breaking
++        # So we sort by (-remainder, index)
++        indices_by_remainder = sorted(range(len(weights)), key=lambda i: (-((total * weights[i]) % weight_sum), i))
++        
++        # Give +1 to the first 'remaining' indices
++        for i in range(remaining):
++            amounts[indices_by_remainder[i]] += 1
++    
+     return amounts

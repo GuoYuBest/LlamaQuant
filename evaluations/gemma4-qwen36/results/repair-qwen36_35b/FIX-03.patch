@@ -1,0 +1,60 @@
+diff --git a/overlay.py b/overlay.py
+index bb8af7e..cd365f4 100644
+--- a/overlay.py
++++ b/overlay.py
+@@ -1,9 +1,50 @@
+ def apply_overlays(base, overlays):
+-    result = dict(base)
+-    for overlay in overlays:
+-        for key, value in overlay.items():
++    """
++    Apply a list of overlays to a base dictionary.
++    
++    Args:
++        base: The base dictionary.
++        overlays: A list of dictionaries to apply sequentially.
++        
++    Returns:
++        A new dictionary with all overlays applied.
++    """
++    import copy
++    
++    def deep_merge(base_dict, overlay_dict):
++        """
++        Recursively merge overlay_dict into base_dict.
++        
++        - If overlay value is None, remove the key from base_dict.
++        - If overlay value is a dict, recursively merge with base value (if it's a dict) or replace.
++        - Otherwise, replace the base value with the overlay value.
++        - Arrays are replaced entirely.
++        """
++        result = dict(base_dict)  # Shallow copy of base
++        
++        for key, value in overlay_dict.items():
+             if value is None:
+-                result.pop(key, None)
++                # Remove the key if it exists
++                if key in result:
++                    del result[key]
++            elif isinstance(value, dict):
++                # If the current value in result is a dict, merge recursively
++                if key in result and isinstance(result[key], dict):
++                    result[key] = deep_merge(result[key], value)
++                else:
++                    # Otherwise, replace with a deep copy of the overlay value
++                    result[key] = copy.deepcopy(value)
+             else:
+-                result[key] = value
++                # For non-dict values (including lists, primitives, None), replace directly
++                # Note: value is not None here, so we keep it as is
++                result[key] = copy.deepcopy(value)
++        
++        return result
++    
++    # Start with a deep copy of base to avoid modifying the original
++    result = copy.deepcopy(base)
++    
++    for overlay in overlays:
++        result = deep_merge(result, overlay)
++    
+     return result

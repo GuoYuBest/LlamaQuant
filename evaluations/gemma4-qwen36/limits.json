@@ -1,0 +1,6 @@
+{
+  "extraction": 600,
+  "qa_standard": 32,
+  "qa_open": 420,
+  "code_repair": 800
+}

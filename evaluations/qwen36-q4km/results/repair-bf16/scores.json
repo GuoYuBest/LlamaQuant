@@ -1,0 +1,382 @@
+{
+  "approved_stage_sha256": "f50027664fc1925d1ba16ae59f288492088020cfba4a7f11d3e4ad4a965e3c51",
+  "git_version": "git version 2.55.0.windows.4",
+  "python_version": "3.14.4",
+  "test_timeout_seconds": 5,
+  "cases": [
+    {
+      "id": "fix-gaps",
+      "commit": "809018dc14d7b5367b27781e400b0cad4fd6e951",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 3,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "nested",
+          "expected": [
+            [
+              0,
+              2
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              0,
+              2
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "seconds": 0.0636
+        },
+        {
+          "name": "clip",
+          "expected": [
+            [
+              2,
+              9
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              2,
+              9
+            ]
+          ],
+          "seconds": 0.0519
+        },
+        {
+          "name": "empty_window",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0591
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "unsorted_disjoint",
+          "expected": [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              8,
+              10
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              8,
+              10
+            ]
+          ],
+          "seconds": 0.0629
+        },
+        {
+          "name": "no_bookings",
+          "expected": [
+            [
+              1,
+              4
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              1,
+              4
+            ]
+          ],
+          "seconds": 0.0641
+        }
+      ],
+      "seconds": 0.6902
+    },
+    {
+      "id": "fix-allocation",
+      "commit": "817a5d1198c4e3dde1f1301d0e0636e8d0a83bf7",
+      "patch_applied": false,
+      "expected_tests": {
+        "fail_to_pass": 3,
+        "pass_to_pass": 3
+      },
+      "status": "truncated",
+      "reason": "Generation reached the token limit."
+    },
+    {
+      "id": "fix-revisions",
+      "commit": "22d3575c68a22ef7e997692929bfa1eb2e3f2133",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 3,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "moves_and_cancels",
+          "expected": {
+            "2": 9
+          },
+          "status": "passed",
+          "actual": {
+            "2": 9
+          },
+          "seconds": 0.0468
+        },
+        {
+          "name": "reinstated",
+          "expected": {
+            "2": 2
+          },
+          "status": "passed",
+          "actual": {
+            "2": 2
+          },
+          "seconds": 0.0469
+        },
+        {
+          "name": "same_day_revision",
+          "expected": {
+            "1": 0
+          },
+          "status": "passed",
+          "actual": {
+            "1": 0
+          },
+          "seconds": 0.0518
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "unique",
+          "expected": {
+            "1": 0,
+            "2": 8
+          },
+          "status": "passed",
+          "actual": {
+            "1": 0,
+            "2": 8
+          },
+          "seconds": 0.057
+        },
+        {
+          "name": "empty",
+          "expected": {},
+          "status": "passed",
+          "actual": {},
+          "seconds": 0.0502
+        }
+      ],
+      "seconds": 0.6071
+    },
+    {
+      "id": "fix-aliases",
+      "commit": "bec4f5923e39248dbb1ea4f2669f0cae32594508",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 3,
+        "pass_to_pass": 2
+      },
+      "status": "solved",
+      "fail_to_pass": [
+        {
+          "name": "chain",
+          "expected": "product",
+          "status": "passed",
+          "actual": "product",
+          "seconds": 0.0553
+        },
+        {
+          "name": "cycle_tail",
+          "expected": null,
+          "status": "passed",
+          "actual": null,
+          "seconds": 0.0514
+        },
+        {
+          "name": "self_cycle",
+          "expected": null,
+          "status": "passed",
+          "actual": null,
+          "seconds": 0.0479
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "direct",
+          "expected": "cyan",
+          "status": "passed",
+          "actual": "cyan",
+          "seconds": 0.047
+        },
+        {
+          "name": "unrelated",
+          "expected": "",
+          "status": "passed",
+          "actual": "",
+          "seconds": 0.0535
+        }
+      ],
+      "seconds": 0.6086
+    },
+    {
+      "id": "fix-average",
+      "commit": "a3c75ae6c3630085c4ce3a2a425e6bc7ab16bb9b",
+      "patch_applied": false,
+      "expected_tests": {
+        "fail_to_pass": 3,
+        "pass_to_pass": 3
+      },
+      "status": "truncated",
+      "reason": "Generation reached the token limit."
+    },
+    {
+      "id": "fix-compact",
+      "commit": "98d742fc6c6e3a22c3a0674cff124ecb67a66694",
+      "patch_applied": true,
+      "expected_tests": {
+        "fail_to_pass": 2,
+        "pass_to_pass": 3
+      },
+      "status": "test_failed",
+      "fail_to_pass": [
+        {
+          "name": "zero_then_reactivated",
+          "expected": [
+            [
+              "A",
+              2
+            ],
+            [
+              "B",
+              3
+            ],
+            [
+              "C",
+              8
+            ]
+          ],
+          "status": "failed",
+          "actual": [
+            [
+              "A",
+              2
+            ],
+            [
+              "B",
+              3
+            ],
+            [
+              "C",
+              8
+            ],
+            [
+              "A",
+              2
+            ]
+          ],
+          "seconds": 0.0555
+        },
+        {
+          "name": "first_event_is_zero",
+          "expected": [
+            [
+              "A",
+              -3
+            ],
+            [
+              "B",
+              1
+            ]
+          ],
+          "status": "failed",
+          "actual": [
+            [
+              "A",
+              -3
+            ],
+            [
+              "B",
+              1
+            ],
+            [
+              "A",
+              -3
+            ]
+          ],
+          "seconds": 0.0653
+        }
+      ],
+      "pass_to_pass": [
+        {
+          "name": "regular_rows",
+          "expected": [
+            [
+              "A",
+              5
+            ],
+            [
+              "C",
+              -1
+            ]
+          ],
+          "status": "passed",
+          "actual": [
+            [
+              "A",
+              5
+            ],
+            [
+              "C",
+              -1
+            ]
+          ],
+          "seconds": 0.0563
+        },
+        {
+          "name": "cancel_only",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0552
+        },
+        {
+          "name": "empty",
+          "expected": [],
+          "status": "passed",
+          "actual": [],
+          "seconds": 0.0516
+        }
+      ],
+      "seconds": 0.661
+    }
+  ]
+}

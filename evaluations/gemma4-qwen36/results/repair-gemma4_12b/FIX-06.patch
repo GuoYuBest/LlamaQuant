@@ -1,0 +1,54 @@
+diff --git a/sample_trace.py b/sample_trace.py
+index 919d356..07a33b0 100644
+--- a/sample_trace.py
++++ b/sample_trace.py
+@@ -1,17 +1,37 @@
+ def sample_at(events, queries, max_age):
+-    ordered = sorted(events)
++    # 1. 处理重复时间戳：同一时间戳以最后出现的为准
++    # 使用字典存储，key 为时间戳，value 为对应的字符串值
++    latest_events = {}
++    for timestamp, value in events:
++        latest_events[timestamp] = value
++    
++    # 2. 将事件按时间戳升序排序
++    ordered_events = sorted(latest_events.items())
++    
+     output = []
+-    index = 0
+-    active_time = None
+-    active_value = None
+-    for query in queries:
+-        while index < len(ordered) and ordered[index][0] <= query:
+-            when, value = ordered[index]
+-            if value is not None:
+-                active_time, active_value = when, value
+-            index += 1
+-        if active_time is None or query - active_time >= max_age:
++    event_idx = 0
++    current_time = None
++    current_value = None
++    
++    for q in queries:
++        # 3. 处理所有时间戳小于等于 q 的事件
++        while event_idx < len(ordered_events) and ordered_events[event_idx][0] <= q:
++            ts, val = ordered_events[event_idx]
++            if val is None:
++                # null 事件清空当前值
++                current_time = None
++                current_value = None
++            else:
++                # 更新当前有效值
++                current_time = ts
++                current_value = val
++            event_idx += 1
++        
++        # 4. 判断当前值是否有效
++        # 条件：有值 且 (q - 发生时间) <= max_age
++        if current_value is None or current_time is None or (q - current_time) > max_age:
+             output.append(None)
+         else:
+-            output.append(active_value)
++            output.append(current_value)
++            
+     return output

@@ -1,0 +1,63 @@
+diff --git a/phrase_rules.py b/phrase_rules.py
+index 9a505c5..73fc047 100644
+--- a/phrase_rules.py
++++ b/phrase_rules.py
+@@ -1,4 +1,55 @@
+ def replace_phrases(text, rules):
+-    for source, target in rules:
+-        text = text.replace(source, target)
+-    return text
++    """
++    Replace phrases in text according to ordered rules.
++    
++    Rules are processed from left to right in the original text.
++    At each position, the longest matching source string is chosen.
++    If multiple rules have the same length, the first one in the input order wins.
++    Empty source strings are ignored.
++    Replacements do not participate in subsequent matches.
++    """
++    # Filter out rules with empty source strings
++    valid_rules = [(source, target) for source, target in rules if source]
++    
++    if not valid_rules or not text:
++        return text
++    
++    result = []
++    i = 0
++    n = len(text)
++    
++    while i < n:
++        # Try to find the best match starting at position i
++        best_match = None
++        best_source = None
++        best_target = None
++        
++        for source, target in valid_rules:
++            src_len = len(source)
++            # Check if source matches at current position
++            if i + src_len <= n and text[i:i + src_len] == source:
++                # Check if this is a better match than current best
++                if best_source is None:
++                    best_source = source
++                    best_target = target
++                    best_match = src_len
++                elif src_len > len(best_source):
++                    # Longer match wins
++                    best_source = source
++                    best_target = target
++                    best_match = src_len
++                elif src_len == len(best_source):
++                    # Same length: first rule in input order wins
++                    # Since we iterate in order, the first one we found is already the winner
++                    pass
++        
++        if best_source is not None:
++            # Apply the replacement
++            result.append(best_target)
++            i += len(best_source)
++        else:
++            # No match at this position, keep the character
++            result.append(text[i])
++            i += 1
++    
++    return ''.join(result)

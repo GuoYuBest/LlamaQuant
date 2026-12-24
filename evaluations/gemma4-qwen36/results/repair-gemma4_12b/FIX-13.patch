@@ -1,0 +1,51 @@
+diff --git a/run_tiles.py b/run_tiles.py
+index f0e46d0..d240f6f 100644
+--- a/run_tiles.py
++++ b/run_tiles.py
+@@ -1,8 +1,40 @@
+ def slice_runs(runs, start, end):
+-    result = []
+-    position = 0
++    """
++    截取展开序列中索引在 [start, end) 的部分。
++    处理逻辑：
++    1. 遍历 runs，计算当前段在全局序列中的位置。
++    2. 仅处理与 [start, end) 有交集的段。
++    3. 计算交集部分的长度。
++    4. 合并相邻且值相同的段。
++    5. 过滤掉长度为 0 的段。
++    """
++    raw_segments = []
++    current_pos = 0
++    
+     for count, value in runs:
+-        if start <= position < end:
+-            result.append([min(count, end - position), value])
+-        position += count
+-    return result
++        segment_start = current_pos
++        segment_end = current_pos + count
++        
++        # 计算当前段与 [start, end) 的交集
++        inter_start = max(segment_start, start)
++        inter_end = min(segment_end, end)
++        
++        if inter_start < inter_end:
++            raw_segments.append([inter_end - inter_start, value])
++            
++        current_pos += count
++        if current_pos >= end:
++            break
++
++    if not raw_segments:
++        return []
++
++    # 合并相邻同值段
++    final_result = []
++    for count, value in raw_segments:
++        if final_result and final_result[-1][1] == value:
++            final_result[-1][0] += count
++        else:
++            final_result.append([count, value])
++            
++    return final_result

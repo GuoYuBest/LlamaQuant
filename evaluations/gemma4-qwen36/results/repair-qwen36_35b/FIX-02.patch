@@ -1,0 +1,50 @@
+diff --git a/lot_issue.py b/lot_issue.py
+index f89e45a..fbda976 100644
+--- a/lot_issue.py
++++ b/lot_issue.py
+@@ -1,11 +1,43 @@
+ def issue_lots(lots, day, amount):
+     remaining = amount
+     issued = []
++    
++    # Separate lots into two groups: those with expiry dates and those without
++    dated_lots = []
++    undated_lots = []
++    
+     for lot, expiry, stock in lots:
+-        if not remaining:
++        if expiry is not None:
++            dated_lots.append((lot, expiry, stock))
++        else:
++            undated_lots.append((lot, expiry, stock))
++    
++    # Filter dated lots: only those with expiry > day are available
++    available_dated = [(lot, expiry, stock) for lot, expiry, stock in dated_lots if expiry > day]
++    
++    # Sort available dated lots by expiry date ascending, then by lot number (lexicographic) ascending
++    available_dated.sort(key=lambda x: (x[1], x[0]))
++    
++    # Sort undated lots by lot number (lexicographic) ascending
++    undated_lots.sort(key=lambda x: x[0])
++    
++    # Process available dated lots first
++    for lot, expiry, stock in available_dated:
++        if remaining <= 0:
+             break
+         shipped = min(remaining, stock)
+-        if shipped:
++        if shipped > 0:
+             issued.append([lot, shipped])
+             remaining -= shipped
++    
++    # Process undated lots if still need more
++    if remaining > 0:
++        for lot, expiry, stock in undated_lots:
++            if remaining <= 0:
++                break
++            shipped = min(remaining, stock)
++            if shipped > 0:
++                issued.append([lot, shipped])
++                remaining -= shipped
++    
+     return {"issued": issued, "short": remaining}

@@ -1,0 +1,134 @@
+{
+  "engine": {
+    "path": "D:\\Gemma-Training\\tools\\cpu\\llama-server.exe",
+    "version": "1.2.0-dev (build 13528, commit 03d923fdb)",
+    "sha256": "e60e5992d85fa7277b4e685460e006a01f64f200cabca909634b0fd491b9216e",
+    "fingerprint": "b13528-03d923fdb"
+  },
+  "models": {
+    "gemma4_12b": {
+      "path": "D:\\Gemma-Training\\models\\gemma-4-12B-it\\gemma-4-12B-it-Q4_K_M.gguf",
+      "signature": [
+        4917576918900806082,
+        235031605554903192,
+        7381383680,
+        1797492535804213600
+      ],
+      "bytes": 7381383680
+    },
+    "qwen36_35b": {
+      "path": "E:\\Qwen3.6-35B-A3B-BF16-Q4_K_M.gguf",
+      "signature": [
+        6783076051973281469,
+        844424930179762,
+        21166770784,
+        1798074329585301000
+      ],
+      "bytes": 21166770784
+    }
+  },
+  "data_sha256": {
+    "datasets/extraction.jsonl": "3752a96812e947904b62e8bf041330d3aab145aba41a9c26c7fdb9e84c736dc7",
+    "datasets/qa.jsonl": "1bfefacfdc787d4f2596d83c5e62436579a0f27855cf74c5676cef85154bf1fa",
+    "code_repair/cases.jsonl": "bf1de51f12e885e065fd0d2f16de86079ebf4ac0084aaf4d207a259e541def0f",
+    "code_repair/fixtures.jsonl": "00ebc892eba26fd06c5842f42a6ce27b8aa9df745d5317e7b8763134839f160b",
+    "code_repair/baseline.json": "2cf111949acc2ed132552835732f810a3d69177c5366574ec8d8ba7c7ca3d5e4",
+    "limits.json": "e2bb30b3517cf872edea12171575e925a1191a8c733450f7dfd402a6044c6e52"
+  },
+  "runner_settings": [
+    "-c",
+    "12288",
+    "-np",
+    "4",
+    "-t",
+    "12",
+    "-ngl",
+    "0",
+    "-b",
+    "256",
+    "-ub",
+    "128",
+    "--reasoning",
+    "off",
+    "--no-warmup",
+    "--no-cache-prompt",
+    "--cache-ram",
+    "0"
+  ],
+  "chat": {
+    "temperature": 0,
+    "seed": 42,
+    "thinking": false,
+    "workers": 4,
+    "limits": {
+      "extraction": 600,
+      "qa_standard": 32,
+      "qa_open": 420,
+      "code_repair": 800
+    }
+  },
+  "runs": {
+    "gemma4_12b": {
+      "wall_seconds": 841.187,
+      "peak_working_set_bytes": 15453646848,
+      "exit_code": 0,
+      "records": 100,
+      "runtime": {
+        "alias": "gemma4_12b",
+        "model_path": "D:\\Gemma-Training\\models\\gemma-4-12B-it\\gemma-4-12B-it-Q4_K_M.gguf",
+        "build": "b13528-03d923fdb",
+        "context_per_slot": 3072,
+        "slots": 4,
+        "chat_template_sha256": "6A1015C47CCFCFA67C3B772385BCCEE357A4D37C3CDA37BD202E9047F391AB82",
+        "chat_template_caps": {
+          "supports_object_arguments": true,
+          "supports_parallel_tool_calls": true,
+          "supports_preserve_reasoning": false,
+          "supports_reasoning_effort": false,
+          "supports_string_content": true,
+          "supports_system_role": true,
+          "supports_tool_calls": true,
+          "supports_tools": true,
+          "supports_typed_content": true,
+          "reasoning_effort_levels": [],
+          "reasoning_effort_rejected": []
+        }
+      },
+      "finish_reasons": {
+        "stop": 91,
+        "length": 9
+      }
+    },
+    "qwen36_35b": {
+      "wall_seconds": 546.462,
+      "peak_working_set_bytes": 24953397248,
+      "exit_code": 0,
+      "records": 100,
+      "runtime": {
+        "alias": "qwen36_35b",
+        "model_path": "E:\\Qwen3.6-35B-A3B-BF16-Q4_K_M.gguf",
+        "build": "b13528-03d923fdb",
+        "context_per_slot": 3072,
+        "slots": 4,
+        "chat_template_sha256": "1B8361565CC35D47551D342214CFF341C0F1A9685CE529C7CE31DE0ED3616248",
+        "chat_template_caps": {
+          "supports_object_arguments": true,
+          "supports_parallel_tool_calls": true,
+          "supports_preserve_reasoning": true,
+          "supports_reasoning_effort": false,
+          "supports_string_content": true,
+          "supports_system_role": true,
+          "supports_tool_calls": true,
+          "supports_tools": true,
+          "supports_typed_content": true,
+          "reasoning_effort_levels": [],
+          "reasoning_effort_rejected": []
+        }
+      },
+      "finish_reasons": {
+        "stop": 85,
+        "length": 15
+      }
+    }
+  }
+}

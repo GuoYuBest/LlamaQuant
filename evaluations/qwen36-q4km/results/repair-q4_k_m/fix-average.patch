@@ -1,0 +1,31 @@
+diff --git a/rolling_average.py b/rolling_average.py
+index 7262325..c45f0d6 100644
+--- a/rolling_average.py
++++ b/rolling_average.py
+@@ -2,8 +2,23 @@ def window_averages(values, size):
+     if size <= 0:
+         return []
+     result = []
++    current_sum = 0.0
++    current_count = 0
+     for index in range(len(values)):
+-        window = values[max(0, index - size + 1):index + 1]
+-        present = [value for value in window if value is not None]
+-        result.append(sum(present) / len(window) if present else None)
++        val = values[index]
++        # Add the new value to the window
++        if val is not None:
++            current_sum += val
++            current_count += 1
++        # If window exceeds size, remove the oldest value
++        if index >= size:
++            old_val = values[index - size]
++            if old_val is not None:
++                current_sum -= old_val
++                current_count -= 1
++        # Calculate average
++        if current_count > 0:
++            result.append(current_sum / current_count)
++        else:
++            result.append(None)
+     return result

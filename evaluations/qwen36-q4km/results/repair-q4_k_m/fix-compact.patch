@@ -1,0 +1,18 @@
+diff --git a/shipment_items.py b/shipment_items.py
+index 4eddaa2..313ae4e 100644
+--- a/shipment_items.py
++++ b/shipment_items.py
+@@ -1,7 +1,11 @@
+ def compact_items(rows):
+     amounts = {}
++    order = []
+     for sku, quantity in rows:
+-        amounts[sku] = amounts.get(sku, 0) + quantity
++        if sku not in amounts:
++            amounts[sku] = 0
++            order.append(sku)
++        amounts[sku] += quantity
+         if amounts[sku] == 0:
+             del amounts[sku]
+-    return [[sku, quantity] for sku, quantity in amounts.items()]
++    return [[sku, amounts[sku]] for sku in order if sku in amounts]

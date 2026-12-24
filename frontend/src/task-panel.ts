@@ -59,6 +59,8 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
   };
   const artifact = element('task-artifact');
   const artifactLabel = element('task-artifact-label');
+  const evaluateArtifact = element('evaluate-artifact');
+  const linkedComparisonModel = element('linked-comparison-model');
   const taskError = element('task-error');
   const pollError = element('task-poll-error');
   const controlError = element('task-control-error');
@@ -120,6 +122,7 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
     taskEmpty.hidden = Boolean(task);
     details.hidden = !task;
     showMessage(taskModel, task ? `${task.modelName} · ${task.quantization}` : '');
+    showMessage(linkedComparisonModel, task?.status === 'SUCCEEDED' ? `${task.modelName} · ${task.quantization}` : '');
     if (!task) {
       taskEmpty.textContent = connected ? '启动量化后可在这里查看进度和日志。' : '正在读取后台任务。';
       return;
@@ -139,6 +142,7 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
     }
     artifactLabel.textContent = task.status === 'SUCCEEDED' ? '已生成产物' : '目标产物';
     artifact.textContent = task.outputPath || '—';
+    evaluateArtifact.hidden = task.status !== 'SUCCEEDED';
     showMessage(taskError, task.error ? `${task.error.message}（${task.error.code}）` : '');
 
     actions.hidden = !active || task.status === 'CANCELLING';
@@ -150,6 +154,7 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
   }
 
   function setTask(next: Task | null): void {
+    const previousComparisonTarget = task?.status === 'SUCCEEDED' ? task.id : null;
     if (task?.id !== next?.id) {
       cursor = 0;
       logComplete = false;
@@ -158,7 +163,11 @@ export function bindTaskPanel(standaloneOptions: StandaloneOptions): (values: Ta
       showMessage(controlError);
     }
     task = next;
-    comparison.setTask(next?.status === 'SUCCEEDED' ? next.id : null);
+    const comparisonTarget = next?.status === 'SUCCEEDED' ? next.id : null;
+    comparison.setTask(comparisonTarget);
+    if (!previousComparisonTarget && comparisonTarget && location.hash === '#comparison-panel') {
+      element('comparison-panel').scrollIntoView();
+    }
   }
 
   async function updateLogs(snapshot: number): Promise<void> {

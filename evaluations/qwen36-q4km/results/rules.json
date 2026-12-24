@@ -1,0 +1,414 @@
+{
+  "bf16": {
+    "extraction": {
+      "metrics": {
+        "exact": 8,
+        "parsed": 8,
+        "n": 8,
+        "correct_fields": 33,
+        "returned_fields": 33,
+        "required_fields": 33,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "cases": [
+        {
+          "id": "EXT-01",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-02",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-03",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-04",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-05",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-06",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 3,
+          "returned_fields": 3,
+          "required_fields": 3,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-07",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 3,
+          "returned_fields": 3,
+          "required_fields": 3,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-08",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        }
+      ]
+    },
+    "qa_standard": {
+      "correct": 4,
+      "n": 8,
+      "cases": [
+        {
+          "id": "QA-01",
+          "answer": "16",
+          "accepted": [
+            "13"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-02",
+          "answer": "2",
+          "accepted": [
+            "0"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-03",
+          "answer": "A",
+          "accepted": [
+            "B"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-04",
+          "answer": "C",
+          "accepted": [
+            "C"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-05",
+          "answer": "11",
+          "accepted": [
+            "11"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-06",
+          "answer": "464",
+          "accepted": [
+            "52"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-07",
+          "answer": "P2",
+          "accepted": [
+            "P2"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-08",
+          "answer": "K9076",
+          "accepted": [
+            "K9076"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    "costs": {
+      "extraction": {
+        "prompt_tokens": 983,
+        "completion_tokens": 482,
+        "request_seconds_sum": 3700.358,
+        "length_stops": []
+      },
+      "qa_standard": {
+        "prompt_tokens": 663,
+        "completion_tokens": 25,
+        "request_seconds_sum": 532.334,
+        "length_stops": []
+      },
+      "qa_open": {
+        "prompt_tokens": 347,
+        "completion_tokens": 493,
+        "request_seconds_sum": 2024.883,
+        "length_stops": []
+      },
+      "code_repair": {
+        "prompt_tokens": 1222,
+        "completion_tokens": 1406,
+        "request_seconds_sum": 4297.045,
+        "length_stops": [
+          "fix-allocation",
+          "fix-average"
+        ]
+      }
+    }
+  },
+  "q4_k_m": {
+    "extraction": {
+      "metrics": {
+        "exact": 7,
+        "parsed": 7,
+        "n": 8,
+        "correct_fields": 28,
+        "returned_fields": 28,
+        "required_fields": 33,
+        "precision": 1.0,
+        "recall": 0.8484848484848485,
+        "f1": 0.9180327868852459
+      },
+      "cases": [
+        {
+          "id": "EXT-01",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-02",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-03",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-04",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-05",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-06",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 3,
+          "returned_fields": 3,
+          "required_fields": 3,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-07",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 3,
+          "returned_fields": 3,
+          "required_fields": 3,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EXT-08",
+          "parsed": false,
+          "exact": false,
+          "correct_fields": 0,
+          "returned_fields": 0,
+          "required_fields": 5,
+          "missing": [
+            "action",
+            "due_by",
+            "note",
+            "subject",
+            "user"
+          ],
+          "wrong": [],
+          "extra": [],
+          "parse_error": "Expecting value: line 1 column 1 (char 0)"
+        }
+      ]
+    },
+    "qa_standard": {
+      "correct": 4,
+      "n": 8,
+      "cases": [
+        {
+          "id": "QA-01",
+          "answer": "16",
+          "accepted": [
+            "13"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-02",
+          "answer": "4",
+          "accepted": [
+            "0"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-03",
+          "answer": "A",
+          "accepted": [
+            "B"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-04",
+          "answer": "C",
+          "accepted": [
+            "C"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-05",
+          "answer": "11",
+          "accepted": [
+            "11"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-06",
+          "answer": "468",
+          "accepted": [
+            "52"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-07",
+          "answer": "P2",
+          "accepted": [
+            "P2"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-08",
+          "answer": "K9076",
+          "accepted": [
+            "K9076"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    "costs": {
+      "extraction": {
+        "prompt_tokens": 983,
+        "completion_tokens": 487,
+        "request_seconds_sum": 126.88,
+        "length_stops": []
+      },
+      "qa_standard": {
+        "prompt_tokens": 663,
+        "completion_tokens": 25,
+        "request_seconds_sum": 10.28,
+        "length_stops": []
+      },
+      "qa_open": {
+        "prompt_tokens": 347,
+        "completion_tokens": 410,
+        "request_seconds_sum": 58.922,
+        "length_stops": []
+      },
+      "code_repair": {
+        "prompt_tokens": 1222,
+        "completion_tokens": 1215,
+        "request_seconds_sum": 143.118,
+        "length_stops": []
+      }
+    }
+  }
+}

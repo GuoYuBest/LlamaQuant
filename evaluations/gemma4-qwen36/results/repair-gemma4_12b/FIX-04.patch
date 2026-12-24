@@ -1,0 +1,21 @@
+diff --git a/csv_row.py b/csv_row.py
+index 95ae010..448a4c2 100644
+--- a/csv_row.py
++++ b/csv_row.py
+@@ -1,2 +1,15 @@
++import csv
++import io
++
+ def split_row(line):
+-    return [field.strip().strip('"') for field in line.split(",") if field.strip()]
++    # 使用 csv 模块处理复杂的 CSV 逻辑（如引号、转义等）
++    # 使用 StringIO 将字符串包装成文件对象，确保处理单行
++    f = io.StringIO(line)
++    # csv.reader 默认处理双引号和内部逗号
++    # quotechar='"' 处理引用字段
++    # doublequote=True 处理两个连续双引号作为字面量
++    reader = csv.reader(f, quotechar='"', doublequote=True, skipinitialspace=False)
++    
++    # 获取第一行结果
++    result = next(reader)
++    return list(result)

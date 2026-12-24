@@ -1,0 +1,57 @@
+diff --git a/pipeline_waves.py b/pipeline_waves.py
+index 8a88da9..73d49db 100644
+--- a/pipeline_waves.py
++++ b/pipeline_waves.py
+@@ -1,16 +1,45 @@
+ def schedule_waves(tasks):
+-    names = {name for name, _ in tasks}
+-    pending = {name: set(deps) & names for name, deps in tasks}
++    """
++    Schedule tasks into waves based on dependencies.
++    
++    Args:
++        tasks: List of [task_name, [dependency_names]] pairs.
++        
++    Returns:
++        Dictionary with 'waves' (list of lists of task names) and 'blocked' (list of task names).
++    """
++    # Extract all task names
++    task_names = {name for name, _ in tasks}
++    
++    # Build dependency map: only keep dependencies that are declared tasks
++    # Dependencies not in task_names are considered unresolvable (missing)
++    pending = {}
++    for name, deps in tasks:
++        # Only keep dependencies that exist in the task list
++        valid_deps = set(deps) & task_names
++        pending[name] = valid_deps
++    
+     waves = []
++    
+     while pending:
+-        ready = sorted(name for name, deps in pending.items() if not deps)
++        # Find all tasks with no remaining dependencies
++        ready = sorted([name for name, deps in pending.items() if not deps])
++        
+         if not ready:
+-            waves.append(sorted(pending))
+-            pending.clear()
+-            break
++            # No tasks can be executed (cycle or missing dependencies)
++            # Remaining tasks are blocked
++            blocked = sorted(pending.keys())
++            return {"waves": waves, "blocked": blocked}
++        
++        # Add ready tasks to the current wave
+         waves.append(ready)
++        
++        # Remove executed tasks from pending
+         for name in ready:
+             del pending[name]
++        
++        # Update dependencies for remaining tasks
+         for deps in pending.values():
+             deps.difference_update(ready)
+-    return {"waves": waves, "blocked": sorted(pending)}
++    
++    return {"waves": waves, "blocked": []}

@@ -14,6 +14,7 @@ const comparisonLabels: Record<ComparisonStatus, string> = {
 const phaseLabels = { SOURCE: '正在评测量化前模型', OUTPUT: '正在评测量化后模型' };
 const maxTextLength = 262144;
 const pplNumber = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 });
+const pplDifference = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero', maximumFractionDigits: 6 });
 const percent = new Intl.NumberFormat('zh-CN', {
   style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 4,
 });
@@ -47,10 +48,11 @@ async function fingerprint(sample: Omit<StartComparisonRequest, 'requestId'>): P
 
 export function bindComparisonPanel(onChanged: () => void, standalone?: StandaloneOptions) {
   const panel = element(standalone ? 'standalone-comparison-panel' : 'comparison-panel');
+  const controls = standalone ? element('standalone-ppl-task') : panel;
   const pendingKey = standalone ? 'llamaquant.pending-standalone-comparison' : 'llamaquant.pending-comparison';
 
-  function part<T extends HTMLElement = HTMLElement>(name: string): T {
-    const found = panel.querySelector<T>(`[data-part="${name}"]`);
+  function part<T extends HTMLElement = HTMLElement>(name: string, root = controls): T {
+    const found = root.querySelector<T>(`[data-part="${name}"]`);
     if (!found) throw new Error(`Missing comparison control: ${name}`);
     return found;
   }
@@ -69,6 +71,9 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
   const sourceSize = part('source-size');
   const outputSize = part('output-size');
   const sizeChange = part('size-change');
+  const sizeRow = part('size-row');
+  const reportDetails = part('report-details');
+  const sampleFingerprint = part('sample-fingerprint');
   const runError = part('run-error');
   const operationMessage = part('operation-message');
   const connectionMessage = part('connection-message');
@@ -88,18 +93,29 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
   const cancelButton = part<HTMLButtonElement>('cancel');
 
   const hint = part('sample-hint');
+  const overview = standalone ? {
+    sourceSize: part('overview-source-size', panel),
+    outputSize: part('overview-output-size', panel),
+    sizeChange: part('overview-size-change', panel),
+    note: part('overview-note', panel),
+  } : null;
   hint.id = `${panel.id}-sample-hint`;
   textInput.id = `${panel.id}-text`;
   part<HTMLLabelElement>('text-label').htmlFor = textInput.id;
   textInput.setAttribute('aria-describedby', hint.id);
-  results.setAttribute('aria-labelledby', panel.getAttribute('aria-labelledby') ?? '');
+  results.setAttribute('aria-labelledby', standalone ? 'ppl-title' : 'comparison-title');
   if (standalone) {
-    part('model-fields').hidden = false;
+    const fields = part('model-fields');
+    form.id = 'standalone-ppl-form';
     for (const [label, input] of [['source', sourcePath], ['output', outputPath]] as const) {
       input.id = `${panel.id}-${label}`;
       input.required = true;
+      input.setAttribute('form', form.id);
       part<HTMLLabelElement>(`${label}-label`).htmlFor = input.id;
     }
+    part('model-settings', panel).append(fields);
+    fields.hidden = false;
+    part('dataset-title').hidden = false;
     submission.replaceWith(form);
   }
 
@@ -131,12 +147,12 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
   }
 
   function render(): void {
-    panel.hidden = !targetId;
+    if (!standalone) panel.hidden = !targetId;
     if (!targetId) return;
 
     const metrics = current?.metrics;
     const label = current?.status === 'RUNNING' && current.phase
-      ? phaseLabels[current.phase] : current ? comparisonLabels[current.status] : '';
+      ? phaseLabels[current.phase] : current ? comparisonLabels[current.status] : standalone ? '待评测' : '';
     showMessage(status, label);
     status.dataset.status = current?.status ?? 'IDLE';
     showMessage(metadata, current ? [
@@ -149,18 +165,36 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
     evaluatedModels.hidden = !standalone || !current?.sourcePath || !current?.outputPath;
     evaluatedSource.textContent = current?.sourcePath ?? '';
     evaluatedOutput.textContent = current?.outputPath ?? '';
-    showMessage(sourceNote, !standalone && metrics && !current?.sourceVerified ? '历史任务缺少源文件记录，本次以当前源文件为基线。' : '');
+    const sameModelPair = current?.sourcePath === sourcePath.value.trim() && current?.outputPath === outputPath.value.trim();
+    let sourceMessage = '';
+    if (standalone && metrics && !sameModelPair) sourceMessage = '下方为上次模型组合的结果，当前模型组合待评测。';
+    else if (!standalone && metrics && !current?.sourceVerified) sourceMessage = '历史任务缺少源文件记录，本次以当前源文件为基线。';
+    showMessage(sourceNote, sourceMessage);
     showMessage(runError, current?.error ? `${current.error.message}（${current.error.code}）` : '');
     showMessage(availabilityMessage, availabilityReason);
 
     results.hidden = !metrics;
+    reportDetails.hidden = !standalone || !metrics;
+    const digest = current?.textSha256;
+    showMessage(sampleFingerprint, digest ? `文本 SHA-256 ${digest.slice(0, 8)}…` : '');
+    sampleFingerprint.title = digest ?? '';
     if (metrics) {
       sourcePpl.textContent = pplNumber.format(metrics.sourcePpl);
       outputPpl.textContent = pplNumber.format(metrics.outputPpl);
-      pplChange.textContent = percent.format(metrics.pplChangePercent / 100);
+      const change = percent.format(metrics.pplChangePercent / 100);
+      pplChange.textContent = standalone ? `${pplDifference.format(metrics.outputPpl - metrics.sourcePpl)} (${change})` : change;
       sourceSize.textContent = formatSize(metrics.sourceBytes);
       outputSize.textContent = formatSize(metrics.outputBytes);
       sizeChange.textContent = percent.format(metrics.outputBytes / metrics.sourceBytes - 1);
+    }
+    sizeRow.hidden = Boolean(standalone && sameModelPair);
+    if (overview) {
+      const measured = metrics && sameModelPair;
+      overview.sourceSize.textContent = measured ? sourceSize.textContent : '待测';
+      overview.outputSize.textContent = measured ? outputSize.textContent : '待测';
+      overview.sizeChange.textContent = measured ? sizeChange.textContent : '—';
+      overview.note.textContent = measured ? 'GGUF 大小来自最近一次 PPL 评测记录。推理指标待接入。'
+        : 'GGUF 大小随 PPL 评测记录显示。推理指标待接入。';
     }
 
     cancelButton.hidden = current?.status !== 'RUNNING';
@@ -172,8 +206,8 @@ export function bindComparisonPanel(onChanged: () => void, standalone?: Standalo
     submissionLabel.textContent = current ? '更换评测文本或重新评测' : '添加评测文本';
     textInput.disabled = operation !== null || readingFile;
     chooseFile.disabled = textInput.disabled;
-    sourcePath.disabled = outputPath.disabled = !standalone || operation !== null;
-    browseSource.disabled = browseOutput.disabled = operation !== null;
+    sourcePath.disabled = outputPath.disabled = !standalone || assessing || operation !== null;
+    browseSource.disabled = browseOutput.disabled = assessing || operation !== null;
     const missingModel = standalone && (!sourcePath.value.trim() || !outputPath.value.trim());
     startButton.disabled = !loaded || !available || busy() || readingFile || !textInput.value.trim() || !!missingModel;
     startButton.textContent = operation === 'start' ? '正在启动…' : '开始评测';

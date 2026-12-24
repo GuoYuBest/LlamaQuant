@@ -1,0 +1,71 @@
+diff --git a/release_order.py b/release_order.py
+index 16c206e..a39ae9c 100644
+--- a/release_order.py
++++ b/release_order.py
+@@ -1,4 +1,65 @@
+ def latest_release(versions):
+     if not versions:
+         return None
+-    return max(versions)
++
++    def parse_version(v):
++        # Split off the rc suffix if present
++        rc_part = None
++        if '-rc.' in v:
++            idx = v.index('-rc.')
++            rc_str = v[idx + 4:]
++            try:
++                rc_part = int(rc_str)
++            except ValueError:
++                rc_part = 0
++            v_main = v[:idx]
++        else:
++            v_main = v
++
++        # Split the main version by dots
++        parts = v_main.split('.')
++        # Convert to integers, pad to 3 segments
++        nums = []
++        for p in parts:
++            try:
++                nums.append(int(p))
++            except ValueError:
++                nums.append(0)
++        while len(nums) < 3:
++            nums.append(0)
++        # Truncate to 3 segments
++        nums = nums[:3]
++
++        # Return a tuple for comparison: (major, minor, patch, is_rc, rc_number)
++        # For sorting: we want newer versions to be "larger"
++        # A release (no rc) is newer than an rc of the same version
++        # So we can use: (nums[0], nums[1], nums[2], 1 if rc_part is None else 0, rc_part if rc_part is not None else 0)
++        # But wait: for rc, lower rc_number is older. So for same version, rc with higher N is newer.
++        # And release (no rc) is newer than any rc of that version.
++        # So we can encode:
++        # If rc_part is None (release): (nums[0], nums[1], nums[2], 1, 0)
++        # If rc_part is not None: (nums[0], nums[1], nums[2], 0, rc_part)
++        # Then max will pick the larger tuple.
++        # For two rc's: same nums, so compare (0, rc1) vs (0, rc2). Larger rc_part is newer. Correct.
++        # For release vs rc: same nums, (1, 0) vs (0, rc). (1, 0) > (0, rc) since 1 > 0. Correct.
++        if rc_part is None:
++            return (nums[0], nums[1], nums[2], 1, 0)
++        else:
++            return (nums[0], nums[1], nums[2], 0, rc_part)
++
++    # We need to find the max by the parsed key, but return the original string.
++    # If there are ties (same parsed version), we keep the first one encountered.
++    # max() with a key function will return the first maximum element if there are ties? 
++    # Actually, Python's max is stable in the sense that it returns the first one encountered that has the maximum value.
++    # Let's verify: max([1, 1]) returns 1 (the first one). Yes, it's stable for equal keys.
++    
++    best = None
++    best_key = None
++    for v in versions:
++        key = parse_version(v)
++        if best_key is None or key > best_key:
++            best_key = key
++            best = v
++        # If key == best_key, we keep the first one (do nothing)
++    
++    return best

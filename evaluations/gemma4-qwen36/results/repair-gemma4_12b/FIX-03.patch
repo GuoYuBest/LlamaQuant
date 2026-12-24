@@ -1,0 +1,66 @@
+diff --git a/overlay.py b/overlay.py
+index bb8af7e..efe12b2 100644
+--- a/overlay.py
++++ b/overlay.py
+@@ -1,9 +1,55 @@
+ def apply_overlays(base, overlays):
+-    result = dict(base)
+-    for overlay in overlays:
+-        for key, value in overlay.items():
++    def merge_recursive(base_obj, overlay_obj):
++        # 如果 overlay 值是 None，表示删除该键
++        if overlay_obj is None:
++            return None
++        
++        # 如果 overlay 值不是字典，则直接覆盖（包括数组或基本类型）
++        if not isinstance(overlay_obj, dict):
++            return overlay_obj
++        
++        # 如果 base 值不是字典，但 overlay 是字典，则以空字典为基底进行递归叠加
++        if not isinstance(base_obj, dict):
++            base_obj = {}
++            
++        # 复制当前层级的 base 字典，避免修改原对象
++        res = dict(base_obj)
++        
++        for key, value in overlay_obj.items():
+             if value is None:
+-                result.pop(key, None)
++                # 删除键
++                if key in res:
++                    del res[key]
+             else:
+-                result[key] = value
+-    return result
++                if key in res and isinstance(res[key], dict) and isinstance(value, dict):
++                    # 递归叠加字典
++                    res[key] = merge_recursive(res[key], value)
++                else:
++                    # 整体覆盖（包括数组或非字典类型）
++                    res[key] = value
++        return res
++
++    # 初始化结果为 base 的深拷贝（处理嵌套字典）
++    import copy
++    current_state = copy.deepcopy(base)
++
++    for overlay in overlays:
++        # 每一层 overlay 都要递归处理
++        # 注意：由于 merge_recursive 内部处理了逻辑，我们需要确保它能正确处理嵌套
++        def deep_merge(target, source):
++            for key, value in source.items():
++                if value is None:
++                    if key in target:
++                        del target[key]
++                elif isinstance(value, dict) and key in target and isinstance(target[key], dict):
++                    deep_merge(target[key], value)
++                else:
++                    target[key] = value
++            return target
++
++        # 为了不修改传入的 base，我们在循环中操作当前状态的副本
++        # 但由于 deep_merge 是原地修改，我们需要在每层 overlay 开始前做一次深拷贝
++        current_state = copy.deepcopy(current_state)
++        deep_merge(current_state, overlay)
++
++    return current_state

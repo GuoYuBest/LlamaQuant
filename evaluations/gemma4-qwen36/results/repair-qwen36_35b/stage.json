@@ -1,0 +1,102 @@
+{
+  "responses_sha256": "3e2677afbef9ac216530b9c43fb98d2543a287ef035dd9e548910723849d3a55",
+  "fixtures_sha256": "00ebc892eba26fd06c5842f42a6ce27b8aa9df745d5317e7b8763134839f160b",
+  "cases": [
+    {
+      "id": "FIX-01",
+      "commit": "b600ac93ade36f7c6542d3e5a3bfce0dff82ab8e",
+      "status": "staged",
+      "patch_sha256": "84a4e494ae150326e9b84912407d6a165c8283f93994ca3142d4951f61d4b1f6"
+    },
+    {
+      "id": "FIX-02",
+      "commit": "a37619a818391a01a733bda43aa84fbb868a7d5c",
+      "status": "staged",
+      "patch_sha256": "c2010a3dbb599654d562b85ee637e8ec6b26f61018498b66e9c1556cc81b05cc"
+    },
+    {
+      "id": "FIX-03",
+      "commit": "0c6b36a74ee90206773fb8ae2d12dabd253da89d",
+      "status": "staged",
+      "patch_sha256": "53277b065f9da46ea9e00f858f909da3ff8b5adbb74bd57b398fea0afaa5528b"
+    },
+    {
+      "id": "FIX-04",
+      "commit": "09d22701a974560f7f5ccbb38efe355d248d0086",
+      "status": "staged",
+      "patch_sha256": "e7ca0fe933f2f29bb8cdc3c4a20825e23a5aa19a89cad80056baf06743c80fb0"
+    },
+    {
+      "id": "FIX-05",
+      "commit": "b30e67a660d80e2f501ca00beb34901df97596e5",
+      "status": "staged",
+      "patch_sha256": "91769ce5400dd648e1a9b8044de8812df4d0cb383a0bde8ec5afa4162a68371d"
+    },
+    {
+      "id": "FIX-06",
+      "commit": "508e1f176e700842a23f759064cbaec2d017eb82",
+      "status": "staged",
+      "patch_sha256": "d3d121009a68e8fc45808dae513314e0c9320028faec28bd1393100bb1bbb4ea"
+    },
+    {
+      "id": "FIX-07",
+      "commit": "e3a80fdffccb2dc30cdbcc1996639fbad4fd77b4",
+      "status": "staged",
+      "patch_sha256": "c0ca67971a213df0e96a3102c188fb1633cfaf8683fcd36e42194253e955a887"
+    },
+    {
+      "id": "FIX-08",
+      "commit": "0a1b8d8c33bb697d7723484edb0d6cbc419070f8",
+      "status": "staged",
+      "patch_sha256": "9424abe5c11515718bd760a7b4be3edd8963cf9a482f251467752047491c72a2"
+    },
+    {
+      "id": "FIX-09",
+      "commit": "eab45eb9a51b4cfd486dbe264a7b5e155a610898",
+      "status": "truncated",
+      "reason": "Generation reached the token limit."
+    },
+    {
+      "id": "FIX-10",
+      "commit": "3a443b259f22ba400d2bb11b6ca8ba6053a864f1",
+      "status": "truncated",
+      "reason": "Generation reached the token limit."
+    },
+    {
+      "id": "FIX-11",
+      "commit": "7dc04f4e1623e9b74adb9f90cfc384b47f385f49",
+      "status": "staged",
+      "patch_sha256": "ed53f7e6cdb3a000734c964051786e2213cf494bd4bfed19fba63d179ba31a59"
+    },
+    {
+      "id": "FIX-12",
+      "commit": "fe8575cabaf8e184f4feb98ff3c8c11e099f9ad3",
+      "status": "staged",
+      "patch_sha256": "d37170409e1443922fa13045037d9eec3c443b270cc3334a52cae0e993fccf4b"
+    },
+    {
+      "id": "FIX-13",
+      "commit": "8882cb3e2af51603775513ab107bba5a033dc4f0",
+      "status": "staged",
+      "patch_sha256": "0b7d9e0cf95453613bb1b2d893e11c6f5fdccf700374f0dc8e911e6d51de4207"
+    },
+    {
+      "id": "FIX-14",
+      "commit": "97ef6aac00671e72e63db5f059a2b3527ddd8797",
+      "status": "staged",
+      "patch_sha256": "735add9ea483df42811c778cc2895e4d635054fe99355f333c196c2a0282072f"
+    },
+    {
+      "id": "FIX-15",
+      "commit": "b4c1936c975480a189d6beb2354a7745501538f5",
+      "status": "staged",
+      "patch_sha256": "d4adafa24f556ca22174346d69a41959a8d643ebc0f81cafdfa445b5e21cc718"
+    },
+    {
+      "id": "FIX-16",
+      "commit": "c63c545642d3d2eee89538e213767d37a08708ba",
+      "status": "staged",
+      "patch_sha256": "9d31dc0143a3b710e2d058fb31eb7156382f80c24ee172625472e04c85bde358"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+diff --git a/sample_picker.py b/sample_picker.py
+index ad1e500..9e1c52b 100644
+--- a/sample_picker.py
++++ b/sample_picker.py
+@@ -1,7 +1,60 @@
+ def pick_samples(samples, budget):
+-    chosen = []
+-    for name, cost, score in sorted(samples, key=lambda row: (-row[2] / row[1], row[0])):
+-        if cost <= budget:
+-            budget -= cost
+-            chosen.append(name)
+-    return sorted(chosen)
++    """
++    解决 0/1 背包问题，并遵循特定的优先级：
++    1. 最大化总价值
++    2. 最小化总成本
++    3. 字典序最小的编号序列
++    """
++    # dp[(cost)] = (max_value, min_id_sequence)
++    # 使用字典存储，key 为当前花费，value 为 (当前总价值, 编号列表)
++    # 初始化：花费为 0 时，价值为 0，编号列表为空
++    dp = {0: (0, [])}
++
++    for name, cost, value in samples:
++        new_dp = dp.copy()
++        for current_cost, (current_val, current_ids) in dp.items():
++            new_cost = current_cost + cost
++            if new_cost <= budget:
++                new_val = current_val + value
++                # 新的编号序列（保持升序）
++                new_ids = sorted(current_ids + [name])
++                
++                if new_cost not in new_dp:
++                    new_dp[new_cost] = (new_val, new_ids)
++                else:
++                    best_val, best_ids = new_dp[new_cost]
++                    # 优先级判断：
++                    # 1. 价值更高
++                    # 2. 价值相同，成本更低（此处 new_cost 已固定，所以只需判断价值）
++                    # 3. 价值和成本都相同，字典序更小
++                    if new_val > best_val:
++                        new_dp[new_cost] = (new_val, new_ids)
++                    elif new_val == best_val:
++                        if new_ids < best_ids:
++                            new_dp[new_cost] = (new_val, new_ids)
++        dp = new_dp
++
++    # 在所有可达的状态中寻找最优解
++    best_res = (0, [])
++    min_cost_for_best_val = float('inf')
++    
++    # 遍历 dp 找到满足条件的最佳组合
++    # 逻辑：最大化 value -> 最小化 cost -> 字典序
++    best_val = -1
++    best_cost = float('inf')
++    best_ids = []
++
++    for cost, (val, ids) in dp.items():
++        if val > best_val:
++            best_val = val
++            best_cost = cost
++            best_ids = ids
++        elif val == best_val:
++            if cost < best_cost:
++                best_cost = cost
++                best_ids = ids
++            elif cost == best_cost:
++                if ids < best_ids:
++                    best_ids = ids
++
++    return sorted(best_ids)

@@ -1,0 +1,58 @@
+diff --git a/bill_summary.py b/bill_summary.py
+index 2716378..77495c3 100644
+--- a/bill_summary.py
++++ b/bill_summary.py
+@@ -1,7 +1,48 @@
+ def calculate_bill(lines, rates):
+-    net = fee = 0
++    """
++    Calculate the bill summary for internal point settlement.
++    
++    Args:
++        lines: List of [price, quantity, discount, category] for each line item.
++               price, quantity, discount are non-negative integers.
++        rates: Dict mapping category to rate (points per 10000 points).
++               Missing categories use rate 0.
++    
++    Returns:
++        Dict with keys 'net', 'fee', 'total'.
++    """
++    # Accumulate net amount per category
++    category_nets = {}
++    
+     for price, quantity, discount, category in lines:
+-        amount = price * quantity - discount
+-        net += amount
+-        fee += amount * rates.get(category, 0) // 10000
+-    return {"net": net, "fee": fee, "total": net + fee}
++        # Calculate line net amount: price * quantity - discount, minimum 0
++        line_net = price * quantity - discount
++        if line_net < 0:
++            line_net = 0
++        
++        # Accumulate net per category
++        if category not in category_nets:
++            category_nets[category] = 0
++        category_nets[category] += line_net
++    
++    # Calculate fee for each category
++    # Fee = net_amount * rate / 10000, rounded to nearest integer, half-up
++    total_fee = 0
++    for category, net_amount in category_nets.items():
++        rate = rates.get(category, 0)
++        # Calculate fee with half-up rounding
++        # fee = net_amount * rate / 10000
++        # To round half-up: add 0.5 before floor division, but we need integer arithmetic
++        # fee = floor((net_amount * rate + 5000) / 10000)
++        # This is equivalent to: (net_amount * rate + 5000) // 10000
++        fee = (net_amount * rate + 5000) // 10000
++        total_fee += fee
++    
++    # Total net is sum of all line nets (not per category, but overall)
++    total_net = sum(category_nets.values())
++    
++    return {
++        "net": total_net,
++        "fee": total_fee,
++        "total": total_net + total_fee
++    }

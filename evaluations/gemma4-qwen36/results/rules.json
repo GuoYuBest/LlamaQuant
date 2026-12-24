@@ -1,0 +1,1537 @@
+{
+  "gemma4_12b": {
+    "extraction": {
+      "metrics": {
+        "exact": 9,
+        "parsed": 32,
+        "n": 32,
+        "correct_fields": 101,
+        "returned_fields": 151,
+        "required_fields": 151,
+        "precision": 0.6688741721854304,
+        "recall": 0.6688741721854304,
+        "f1": 0.6688741721854304
+      },
+      "cases": [
+        {
+          "id": "EX-01",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-02",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-03",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 6,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-04",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 6,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-05",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "active",
+            "active_count",
+            "free",
+            "rejected_events"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-06",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "deliveries",
+            "excluded",
+            "total_units"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-07",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "held"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-08",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 2,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "closed",
+            "open"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-09",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 2,
+          "returned_fields": 3,
+          "required_fields": 3,
+          "missing": [],
+          "wrong": [
+            "stations"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-10",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 3,
+          "required_fields": 3,
+          "missing": [],
+          "wrong": [
+            "streams",
+            "unassigned"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-11",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 3,
+          "required_fields": 3,
+          "missing": [],
+          "wrong": [
+            "remaining",
+            "zones"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-12",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "distinct_devices",
+            "excluded_count",
+            "facilities"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-13",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [
+            "minutes_to_verify",
+            "opened_utc"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-14",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [
+            "cash_due_fen",
+            "items"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-15",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 3,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "parts",
+            "total_bytes"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-16",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "activity",
+            "leftover_g",
+            "lines",
+            "total_g"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-17",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 6,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-18",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 3,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "notification"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-19",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 6,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-20",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 7,
+          "required_fields": 7,
+          "missing": [],
+          "wrong": [
+            "accepted_units",
+            "status",
+            "unconfirmed"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-21",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-22",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 3,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "annotation",
+            "checks"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-23",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "lines"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-24",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 3,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "comments"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-25",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 3,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "known_available"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-26",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-27",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 3,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "entries"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-28",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "gross_fen",
+            "lines",
+            "net_fen",
+            "tax_fen"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-29",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 3,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "decision",
+            "reasons"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-30",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "clear_count",
+            "flagged",
+            "routes"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-31",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "blocked",
+            "plan",
+            "ready"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-32",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        }
+      ]
+    },
+    "qa_standard": {
+      "correct": 1,
+      "n": 36,
+      "cases": [
+        {
+          "id": "QA-01",
+          "answer": "为了找到最低总价,我们需要在满足约束条件的情况下,通过组合 A、B、C 三种零件包来达到至少 56 个零件",
+          "accepted": [
+            "91"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-02",
+          "answer": "113",
+          "accepted": [
+            "172"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-03",
+          "answer": "12",
+          "accepted": [
+            "6"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-04",
+          "answer": "110",
+          "accepted": [
+            "142"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-05",
+          "answer": "357,350",
+          "accepted": [
+            "216,604"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-06",
+          "answer": "为了计算最少净支出,我们分别计算使用两张优惠券后的最终金额:\n\n**基础信息:**\n*   商品总价 =",
+          "accepted": [
+            "31890"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-07",
+          "answer": "112",
+          "accepted": [
+            "3"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-08",
+          "answer": "11:06",
+          "accepted": [
+            "12:36"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-09",
+          "answer": "10:10",
+          "accepted": [
+            "09:20"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-10",
+          "answer": "为了找出符合条件的记录,我们需要将所有时间转换为统一的 UTC 时间进行比较。\n\n**1. 转换各记录为 UTC 时间:**",
+          "accepted": [
+            "BEAC"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-11",
+          "answer": "01:20",
+          "accepted": [
+            "02:12"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-12",
+          "answer": "为了计算三人同时可用的最长连续时段,我们需要将所有时间统一转换为 UTC 时间。\n\n**1. 转换各人的可用时间到",
+          "accepted": [
+            "20"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-13",
+          "answer": "2",
+          "accepted": [
+            "3"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-14",
+          "answer": "BDE C",
+          "accepted": [
+            "DEBC"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-15",
+          "answer": "H T H J M M M S S",
+          "accepted": [
+            "HTHJMS"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-16",
+          "answer": "为了确定 13:20 此时可借出的展品,我们需要根据规则(**批准只在起点含、终点不含的时间",
+          "accepted": [
+            "DE"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-17",
+          "answer": "180",
+          "accepted": [
+            "194"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-18",
+          "answer": "BEF",
+          "accepted": [
+            "AF"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-19",
+          "answer": "3",
+          "accepted": [
+            "4"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-20",
+          "answer": "12",
+          "accepted": [
+            "5"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-21",
+          "answer": "0",
+          "accepted": [
+            "2"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-22",
+          "answer": "B",
+          "accepted": [
+            "A"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-23",
+          "answer": "10",
+          "accepted": [
+            "2"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-24",
+          "answer": "11",
+          "accepted": [
+            "8"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-25",
+          "answer": "69",
+          "accepted": [
+            "71"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-26",
+          "answer": "J",
+          "accepted": [
+            "H"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-27",
+          "answer": "10",
+          "accepted": [
+            "4"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-28",
+          "answer": "D,44,48",
+          "accepted": [
+            "B,35,38"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-29",
+          "answer": "1,3,6",
+          "accepted": [
+            "2,3,7"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-30",
+          "answer": "为了找到符合条件的组合,我们先列出四个配置的数据:\nX: (12, 6, 4, 5)\nY",
+          "accepted": [
+            "XY"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-31",
+          "answer": "14",
+          "accepted": [
+            "11"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-32",
+          "answer": "为了确定任务的完成顺序,我们需要模拟设备的处理过程。\n\n**任务数据汇总:**\n*   A: 到达 0, 处理",
+          "accepted": [
+            "BCDEA"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-33",
+          "answer": "2",
+          "accepted": [
+            "5"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-34",
+          "answer": "15",
+          "accepted": [
+            "20"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-35",
+          "answer": "12",
+          "accepted": [
+            "12"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-36",
+          "answer": "19",
+          "accepted": [
+            "21"
+          ],
+          "correct": false
+        }
+      ]
+    },
+    "costs": {
+      "extraction": {
+        "prompt_tokens": 9902,
+        "completion_tokens": 4570,
+        "request_seconds_sum": 1158.789,
+        "length_stops": []
+      },
+      "qa_standard": {
+        "prompt_tokens": 4720,
+        "completion_tokens": 339,
+        "request_seconds_sum": 208.664,
+        "length_stops": [
+          "QA-01",
+          "QA-06",
+          "QA-10",
+          "QA-12",
+          "QA-16",
+          "QA-30",
+          "QA-32"
+        ]
+      },
+      "qa_open": {
+        "prompt_tokens": 2194,
+        "completion_tokens": 2929,
+        "request_seconds_sum": 560.917,
+        "length_stops": [
+          "QA-40"
+        ]
+      },
+      "code_repair": {
+        "prompt_tokens": 4699,
+        "completion_tokens": 7166,
+        "request_seconds_sum": 1355.591,
+        "length_stops": [
+          "FIX-11"
+        ]
+      }
+    }
+  },
+  "qwen36_35b": {
+    "extraction": {
+      "metrics": {
+        "exact": 14,
+        "parsed": 32,
+        "n": 32,
+        "correct_fields": 115,
+        "returned_fields": 151,
+        "required_fields": 151,
+        "precision": 0.7615894039735099,
+        "recall": 0.7615894039735099,
+        "f1": 0.7615894039735099
+      },
+      "cases": [
+        {
+          "id": "EX-01",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "shipment_allowed"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-02",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "ignored_receipts"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-03",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 6,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-04",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 6,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-05",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "rejected_events"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-06",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "deliveries",
+            "excluded",
+            "total_units"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-07",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-08",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "closed",
+            "open",
+            "retry_rejected"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-09",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 3,
+          "required_fields": 3,
+          "missing": [],
+          "wrong": [
+            "stations",
+            "units"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-10",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 2,
+          "returned_fields": 3,
+          "required_fields": 3,
+          "missing": [],
+          "wrong": [
+            "streams"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-11",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 3,
+          "required_fields": 3,
+          "missing": [],
+          "wrong": [
+            "remaining",
+            "zones"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-12",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "distinct_devices",
+            "excluded_count",
+            "facilities"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-13",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 6,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-14",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [
+            "cash_due_fen",
+            "items"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-15",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "parts"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-16",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 2,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "leftover_g",
+            "lines",
+            "total_g"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-17",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 6,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-18",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 1,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "assignments",
+            "notification",
+            "on_duty_count"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-19",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 6,
+          "returned_fields": 6,
+          "required_fields": 6,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-20",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 4,
+          "returned_fields": 7,
+          "required_fields": 7,
+          "missing": [],
+          "wrong": [
+            "accepted_units",
+            "status",
+            "unconfirmed"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-21",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-22",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-23",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-24",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 3,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "comments"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-25",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-26",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-27",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 2,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "entries",
+            "no_shows"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-28",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 5,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-29",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 3,
+          "returned_fields": 5,
+          "required_fields": 5,
+          "missing": [],
+          "wrong": [
+            "decision",
+            "reasons"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-30",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        },
+        {
+          "id": "EX-31",
+          "parsed": true,
+          "exact": false,
+          "correct_fields": 2,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [
+            "blocked",
+            "ready"
+          ],
+          "extra": []
+        },
+        {
+          "id": "EX-32",
+          "parsed": true,
+          "exact": true,
+          "correct_fields": 4,
+          "returned_fields": 4,
+          "required_fields": 4,
+          "missing": [],
+          "wrong": [],
+          "extra": []
+        }
+      ]
+    },
+    "qa_standard": {
+      "correct": 4,
+      "n": 36,
+      "cases": [
+        {
+          "id": "QA-01",
+          "answer": "100",
+          "accepted": [
+            "91"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-02",
+          "answer": "12",
+          "accepted": [
+            "172"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-03",
+          "answer": "1",
+          "accepted": [
+            "6"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-04",
+          "answer": "103",
+          "accepted": [
+            "142"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-05",
+          "answer": "18, 44",
+          "accepted": [
+            "216,604"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-06",
+          "answer": "首先计算商品原价总额:\n两件套件:$149 \\TIMES 2 = 298$ 元\n一件耗材:$7",
+          "accepted": [
+            "31890"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-07",
+          "answer": "1",
+          "accepted": [
+            "3"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-08",
+          "answer": "11:18",
+          "accepted": [
+            "12:36"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-09",
+          "answer": "17:30",
+          "accepted": [
+            "09:20"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-10",
+          "answer": "为了确定哪些记录被收录,我们需要将每个选项的时间转换为 UTC 时间,并检查其是否在指定范围 $[2026-08",
+          "accepted": [
+            "BEAC"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-11",
+          "answer": "01:20",
+          "accepted": [
+            "02:12"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-12",
+          "answer": "12",
+          "accepted": [
+            "20"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-13",
+          "answer": "3",
+          "accepted": [
+            "3"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-14",
+          "answer": "首先,我们需要筛选出符合“待处理”或“重新打开”状态的工单,排除“处理中”的工单。\n\n**1.",
+          "accepted": [
+            "DEBC"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-15",
+          "answer": "HHTJMS",
+          "accepted": [
+            "HTHJMS"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-16",
+          "answer": "我们需要判断在 **13:20** 这个时刻,哪些展品处于“可借出”状态。\n\n**关键规则:**\n1.",
+          "accepted": [
+            "DE"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-17",
+          "answer": "我们需要分别计算每位参与者的积分,然后求和。\n\n**1. 计算小池的积分:**\n*   小池有两张已",
+          "accepted": [
+            "194"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-18",
+          "answer": "我们需要逐一检查每个机型是否同时满足以下三个放行条件:\n1. **已测数量** $\\GE 300$\n2. **",
+          "accepted": [
+            "AF"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-19",
+          "answer": "3",
+          "accepted": [
+            "4"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-20",
+          "answer": "14",
+          "accepted": [
+            "5"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-21",
+          "answer": "0",
+          "accepted": [
+            "2"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-22",
+          "answer": "B",
+          "accepted": [
+            "A"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-23",
+          "answer": "1",
+          "accepted": [
+            "2"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-24",
+          "answer": "10",
+          "accepted": [
+            "8"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-25",
+          "answer": "124",
+          "accepted": [
+            "71"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-26",
+          "answer": "K",
+          "accepted": [
+            "H"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-27",
+          "answer": "1",
+          "accepted": [
+            "4"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-28",
+          "answer": "为了找出到场率最高的一组,我们需要根据给定的公式分别计算 A、B、C、D 四组的到场率。\n\n**公式定义:**",
+          "accepted": [
+            "B,35,38"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-29",
+          "answer": "2,4,6",
+          "accepted": [
+            "2,3,7"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-30",
+          "answer": "我们需要从四个配置 X, Y, Z, W 中选出两个,满足以下约束条件,并最大化丙类容量之和。\n\n**1.",
+          "accepted": [
+            "XY"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-31",
+          "answer": "11",
+          "accepted": [
+            "11"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-32",
+          "answer": "我们需要根据给定的调度规则(EDF优先,到达时间早优先)和任务数据,模拟设备的处理过程。\n\n**任务数据回顾:**",
+          "accepted": [
+            "BCDEA"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-33",
+          "answer": "5",
+          "accepted": [
+            "5"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-34",
+          "answer": "15",
+          "accepted": [
+            "20"
+          ],
+          "correct": false
+        },
+        {
+          "id": "QA-35",
+          "answer": "12",
+          "accepted": [
+            "12"
+          ],
+          "correct": true
+        },
+        {
+          "id": "QA-36",
+          "answer": "这是一个经典的流水车间调度问题(FLOW SHOP SCHEDULING PROBLEM),具体为 $N$ 个工件在 2 台机器上的排序问题。我们需要",
+          "accepted": [
+            "21"
+          ],
+          "correct": false
+        }
+      ]
+    },
+    "costs": {
+      "extraction": {
+        "prompt_tokens": 9496,
+        "completion_tokens": 4302,
+        "request_seconds_sum": 717.245,
+        "length_stops": []
+      },
+      "qa_standard": {
+        "prompt_tokens": 4587,
+        "completion_tokens": 409,
+        "request_seconds_sum": 130.691,
+        "length_stops": [
+          "QA-06",
+          "QA-10",
+          "QA-14",
+          "QA-16",
+          "QA-17",
+          "QA-18",
+          "QA-28",
+          "QA-30",
+          "QA-32",
+          "QA-36"
+        ]
+      },
+      "qa_open": {
+        "prompt_tokens": 2092,
+        "completion_tokens": 3223,
+        "request_seconds_sum": 391.459,
+        "length_stops": [
+          "QA-39",
+          "QA-40",
+          "QA-44"
+        ]
+      },
+      "code_repair": {
+        "prompt_tokens": 4502,
+        "completion_tokens": 7679,
+        "request_seconds_sum": 880.391,
+        "length_stops": [
+          "FIX-09",
+          "FIX-10"
+        ]
+      }
+    }
+  }
+}

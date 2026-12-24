@@ -1,0 +1,77 @@
+diff --git a/route_planner.py b/route_planner.py
+index 18615bb..a14720a 100644
+--- a/route_planner.py
++++ b/route_planner.py
+@@ -1,21 +1,57 @@
+ import heapq
+ 
+ def best_route(edges, start, end):
++    if start == end:
++        return [start]
++    
++    # Build adjacency list
+     graph = {}
+-    for origin, target, price in edges:
+-        if price > 0:
+-            graph.setdefault(origin, []).append((target, price))
+-    cost = {start: 0}
+-    queues = [(0, start, [start])]
+-    while queues:
+-        amount, here, path = heapq.heappop(queues)
+-        if amount != cost[here]:
++    for u, v, w in edges:
++        if u not in graph:
++            graph[u] = []
++        graph[u].append((v, w))
++    
++    # Priority Queue stores: (total_cost, num_edges, path_tuple, current_node)
++    # Using path_tuple for lexicographical comparison when cost and num_edges are equal
++    # Note: path_tuple is used for the lexicographical comparison of the full sequence
++    pq = [(0, 0, (start,), start)]
++    
++    # dist stores the best (cost, num_edges) found so far for each node
++    # We also need to track the best path to handle the lexicographical tie-break
++    best_metrics = {start: (0, 0)}
++    best_paths = {start: (start,)}
++
++    while pq:
++        cost, num_edges, path_tuple, u = heapq.heappop(pq)
++        
++        # Standard Dijkstra check
++        if cost > best_metrics.get(u, (float('inf'), float('inf')))[0]:
++            continue
++        if cost == best_metrics.get(u, (float('inf'), float('inf')))[0] and \
++           num_edges > best_metrics.get(u, (float('inf'), float('inf')))[1]:
+             continue
+-        if here == end:
+-            return path
+-        for target, price in graph.get(here, []):
+-            total = amount + price
+-            if target not in cost or total < cost[target]:
+-                cost[target] = total
+-                heapq.heappush(queues, (total, target, path + [target]))
++        
++        if u == end:
++            return list(path_tuple)
++        
++        for v, w in graph.get(u, []):
++            new_cost = cost + w
++            new_num_edges = num_edges + 1
++            new_path = path_tuple + (v,)
++            
++            current_best_cost, current_best_edges = best_metrics.get(v, (float('inf'), float('inf')))
++            
++            # Tie-breaking logic:
++            # 1. Lower cost
++            # 2. Fewer edges
++            # 3. Lexicographical order of the path
++            if new_cost < current_best_cost or \
++               (new_cost == current_best_cost and new_num_edges < current_best_edges) or \
++               (new_cost == current_best_cost and new_num_edges == current_best_edges and \
++                new_path < best_paths.get(v, (None,))):
++                
++                best_metrics[v] = (new_cost, new_num_edges)
++                best_paths[v] = new_path
++                heapq.heappush(pq, (new_cost, new_num_edges, new_path, v))
++                
+     return []

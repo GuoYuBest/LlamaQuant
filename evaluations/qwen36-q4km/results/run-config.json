@@ -1,0 +1,138 @@
+{
+  "engine": {
+    "path": "D:\\Gemma-Training\\tools\\cpu\\llama-server.exe",
+    "sha256": "e60e5992d85fa7277b4e685460e006a01f64f200cabca909634b0fd491b9216e",
+    "version": "1.2.0-dev (build 13528, commit 03d923fdb)"
+  },
+  "models": {
+    "bf16": {
+      "path": "E:\\Qwen3.6-35B-A3B\\Qwen3.6-35B-A3B-BF16.gguf",
+      "signature": [
+        6783076051973281469,
+        1688849860311712,
+        69376637536,
+        1798067418793136100
+      ],
+      "bytes": 69376637536
+    },
+    "q4_k_m": {
+      "path": "E:\\Qwen3.6-35B-A3B-BF16-Q4_K_M.gguf",
+      "signature": [
+        6783076051973281469,
+        844424930179762,
+        21166770784,
+        1798074329585301000
+      ],
+      "bytes": 21166770784
+    }
+  },
+  "setting": [
+    "-c",
+    "8192",
+    "-np",
+    "4",
+    "-t",
+    "12",
+    "-ngl",
+    "0",
+    "-b",
+    "256",
+    "-ub",
+    "128",
+    "--reasoning",
+    "off",
+    "--no-warmup",
+    "--no-cache-prompt",
+    "--cache-ram",
+    "0"
+  ],
+  "chat": {
+    "temperature": 0,
+    "seed": 42,
+    "enable_thinking": false,
+    "workers": 4,
+    "max_tokens": {
+      "extraction": 260,
+      "qa_standard": 12,
+      "qa_open": 250,
+      "code_repair": 320
+    }
+  },
+  "datasets_sha256": {
+    "datasets/extraction.jsonl": "2e9b3fbd374f207f43a933bcbd53c0df6ba5f19e81d60556974d659247c0393f",
+    "datasets/qa.jsonl": "7f96a688eef0fb422fc8657704b1efb1125e3ad07e90d591e42404a75fd8f357",
+    "datasets/judging.md": "7e6dc8cabbaf9157945357c7a033a89419b2b9e07bd7f8cd69e37048ec06ab63",
+    "code_repair/cases.jsonl": "2feadf422cc30b81583fb460733a147d95a1212460405a699dde2b55efd431f2",
+    "code_repair/fixtures.jsonl": "539dea77aa672f2b6bbb7923c4065c217553a5a069f2b9ffe129dca3a07ff7c5"
+  },
+  "project_base": "b11790b",
+  "python": "3.14.4",
+  "previous_ppl": {
+    "id": "f2cb05e6-49c1-4615-b14a-cff311432a1a",
+    "task_id": null,
+    "engine_version": "1.2.0-dev (build 13528, commit 03d923fdb)",
+    "sample_name": "ppl-chinese-sample.txt",
+    "source_verified": 0,
+    "text_sha256": "ce686aa7e63c242d11e45425c02643bbec96ad0329d2293b8f9ae0f9622be327",
+    "metrics": {
+      "source_ppl": 23.5471,
+      "output_ppl": 24.0619,
+      "ppl_change_percent": 2.1862564816898855,
+      "source_bytes": 69376637536,
+      "output_bytes": 21166770784,
+      "chunks": 2
+    }
+  },
+  "quantization_task": {
+    "id": "4d4c2638-ce4c-41a1-ad5c-a8b2dbc2e840",
+    "status": "SUCCEEDED",
+    "quantization": "Q4_K_M",
+    "output_path": "E:\\Qwen3.6-35B-A3B-BF16-Q4_K_M.gguf",
+    "engine_version": "1.2.0-dev (build 13528, commit 03d923fdb)",
+    "publish_receipt": [
+      6783076051973281469,
+      844424930179762,
+      21166770784,
+      1798074329585301000
+    ]
+  },
+  "git": "2.55.0.windows.4",
+  "hardware": {
+    "cpu": "AMD Ryzen 9 9955HX3D",
+    "visible_memory_kib": 32642584,
+    "backend": "CPU"
+  },
+  "runs": {
+    "bf16": [
+      {
+        "request_timeout_seconds": 900,
+        "wall_seconds": 2803.809,
+        "stored": 23,
+        "timeouts": [
+          "fix-gaps",
+          "fix-allocation",
+          "fix-revisions"
+        ]
+      },
+      {
+        "request_timeout_seconds": 2400,
+        "wall_seconds": 974.85,
+        "stored": 3,
+        "timeouts": [],
+        "resumed_ids": [
+          "fix-gaps",
+          "fix-allocation",
+          "fix-revisions"
+        ]
+      }
+    ],
+    "q4_k_m": [
+      {
+        "request_timeout_seconds": 2400,
+        "wall_seconds": 87.483,
+        "stored": 26,
+        "timeouts": []
+      }
+    ]
+  }
+}

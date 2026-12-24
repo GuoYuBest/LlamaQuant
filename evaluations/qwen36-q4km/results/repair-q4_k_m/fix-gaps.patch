@@ -1,0 +1,45 @@
+diff --git a/calendar_gaps.py b/calendar_gaps.py
+index 5f3c55f..588ed39 100644
+--- a/calendar_gaps.py
++++ b/calendar_gaps.py
+@@ -1,10 +1,38 @@
+ def free_slots(bookings, lower, upper):
++    if lower >= upper:
++        return []
++    
++    # Filter and clip bookings to [lower, upper)
++    clipped = []
++    for start, end in bookings:
++        # Clip to [lower, upper)
++        s = max(start, lower)
++        e = min(end, upper)
++        # Ignore if start >= end after clipping
++        if s < e:
++            clipped.append((s, e))
++    
++    # Sort by start time, then by end time
++    clipped.sort(key=lambda x: (x[0], x[1]))
++    
++    # Merge overlapping or adjacent intervals
++    merged = []
++    for start, end in clipped:
++        if merged and start <= merged[-1][1]:
++            # Overlapping or adjacent: merge
++            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
++        else:
++            merged.append((start, end))
++    
++    # Find free slots
+     free = []
+     cursor = lower
+-    for start, end in sorted(bookings):
++    for start, end in merged:
+         if cursor < start:
+             free.append([cursor, start])
+-        cursor = end
++        cursor = max(cursor, end)
++    
+     if cursor < upper:
+         free.append([cursor, upper])
++    
+     return free

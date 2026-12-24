@@ -1,0 +1,64 @@
+diff --git a/sample_trace.py b/sample_trace.py
+index 919d356..7ab2fe4 100644
+--- a/sample_trace.py
++++ b/sample_trace.py
+@@ -1,17 +1,47 @@
+ def sample_at(events, queries, max_age):
+-    ordered = sorted(events)
++    # Sort events by timestamp. If timestamps are equal, the last one in the original
++    # input should take precedence. Since we need to preserve the "last occurrence"
++    # for same timestamps, we can't just sort by timestamp alone if we want to keep
++    # the original order for ties. However, the problem states "same timestamp, last in input wins".
++    # So we need to sort by timestamp, and for equal timestamps, by original index (descending).
++    # But wait, the problem says "same timestamp, last in input wins". This means if we have
++    # events at time T, only the last one matters. So we can preprocess events to keep only
++    # the last event for each timestamp.
++    
++    # Step 1: Process events to keep only the last occurrence for each timestamp.
++    # We iterate through events in order and update a dictionary. The last one for each
++    # timestamp will remain.
++    last_event_by_time = {}
++    for i, (t, v) in enumerate(events):
++        last_event_by_time[t] = v
++    
++    # Step 2: Get unique timestamps and sort them.
++    sorted_times = sorted(last_event_by_time.keys())
++    
++    # Step 3: For each query, find the latest event time <= query.
++    # We can use binary search for efficiency.
++    import bisect
++    
+     output = []
+-    index = 0
+-    active_time = None
+-    active_value = None
+-    for query in queries:
+-        while index < len(ordered) and ordered[index][0] <= query:
+-            when, value = ordered[index]
+-            if value is not None:
+-                active_time, active_value = when, value
+-            index += 1
+-        if active_time is None or query - active_time >= max_age:
++    for q in queries:
++        # Find the rightmost index where sorted_times[idx] <= q
++        idx = bisect.bisect_right(sorted_times, q) - 1
++        
++        if idx < 0:
++            # No event time <= q
+             output.append(None)
+         else:
+-            output.append(active_value)
++            event_time = sorted_times[idx]
++            value = last_event_by_time[event_time]
++            
++            # Check if the value is null (cleared)
++            if value is None:
++                output.append(None)
++            else:
++                # Check if the value has expired
++                if q - event_time >= max_age:
++                    output.append(None)
++                else:
++                    output.append(value)
++    
+     return output

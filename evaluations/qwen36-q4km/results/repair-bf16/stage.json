@@ -1,0 +1,41 @@
+{
+  "responses_sha256": "d40d72b3e4072512618e84e1a4870a8af3bcc274f061a44bc4c2a5fb46d34139",
+  "cases": [
+    {
+      "id": "fix-gaps",
+      "commit": "809018dc14d7b5367b27781e400b0cad4fd6e951",
+      "status": "staged",
+      "patch_sha256": "0a8c338576b7a60d260a0111910028cd82d09712d4af400abf85df094ea07523"
+    },
+    {
+      "id": "fix-allocation",
+      "commit": "817a5d1198c4e3dde1f1301d0e0636e8d0a83bf7",
+      "status": "truncated",
+      "reason": "Generation reached the token limit."
+    },
+    {
+      "id": "fix-revisions",
+      "commit": "22d3575c68a22ef7e997692929bfa1eb2e3f2133",
+      "status": "staged",
+      "patch_sha256": "859c19de2aae56590002b37c280f4e558f8ef805450ac4ee4a7959106b0102cc"
+    },
+    {
+      "id": "fix-aliases",
+      "commit": "bec4f5923e39248dbb1ea4f2669f0cae32594508",
+      "status": "staged",
+      "patch_sha256": "d3cf4b99e36d3ab1d558d05cf13798946cf60aab50f9b25c3fe7f7f197e0d3e5"
+    },
+    {
+      "id": "fix-average",
+      "commit": "a3c75ae6c3630085c4ce3a2a425e6bc7ab16bb9b",
+      "status": "truncated",
+      "reason": "Generation reached the token limit."
+    },
+    {
+      "id": "fix-compact",
+      "commit": "98d742fc6c6e3a22c3a0674cff124ecb67a66694",
+      "status": "staged",
+      "patch_sha256": "7334f7022f2d2f4bd86c8183af3efa4b52b54376f0c4cc131002e4c19c1390aa"
+    }
+  ]
+}

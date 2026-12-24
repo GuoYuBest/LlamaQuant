@@ -4,7 +4,7 @@ import {
 } from './api';
 import { bindComparisonPanel } from './comparison-panel';
 import { element, showMessage } from './dom';
-import { bindEvaluationModels, type ModelPairOptions } from './evaluation-models';
+import { bindEvaluationModel, type EvaluationModelOptions } from './evaluation-models';
 import { bindEvaluationTasks } from './evaluation-tasks';
 import { formatElapsed, formatSize } from './format';
 
@@ -43,7 +43,8 @@ function sameConfiguration(a: TaskConfiguration, b: TaskConfiguration): boolean 
     a.outputDirectory === b.outputDirectory && a.enginePath === b.enginePath && a.quantization === b.quantization;
 }
 
-export function bindTaskPanel(modelPairOptions: ModelPairOptions): (values: TaskConfiguration | null, reason?: string) => void {
+export function bindTaskPanel(modelOptions: EvaluationModelOptions & { getJudgePath: () => string | null }):
+  (values: TaskConfiguration | null, reason?: string) => void {
   const startButton = element<HTMLButtonElement>('start-quantization');
   const startNote = element('execution-note');
   const startError = element('start-error');
@@ -81,11 +82,11 @@ export function bindTaskPanel(modelPairOptions: ModelPairOptions): (values: Task
   let receiptChecked = false;
   let controlUnconfirmed = false;
   const comparison = bindComparisonPanel(render);
-  const models = bindEvaluationModels(render, modelPairOptions);
+  const model = bindEvaluationModel(render, modelOptions);
   const evaluations = bindEvaluationTasks(render, {
-    ...modelPairOptions,
-    getModelPair: models.getModelPair,
-    restoreModelPair: models.restoreModelPair,
+    getModelPath: model.getPath,
+    restoreModelPath: model.restorePath,
+    getJudgePath: modelOptions.getJudgePath,
   });
 
   function rememberStart(request: StartTaskRequest | null): void {
@@ -102,7 +103,7 @@ export function bindTaskPanel(modelPairOptions: ModelPairOptions): (values: Task
   function render(): void {
     const active = task !== null && activeStatuses.has(task.status);
     const evaluationBusy = evaluations.busy();
-    const legacyPplBusy = models.busy();
+    const legacyPplBusy = model.legacyPplBusy();
     const pplBusy = comparison.busy() || legacyPplBusy;
     const comparisonBusy = evaluationBusy || pplBusy;
     const retrying = pendingStart?.request && configuration && sameConfiguration(pendingStart.request, configuration);
@@ -112,7 +113,7 @@ export function bindTaskPanel(modelPairOptions: ModelPairOptions): (values: Task
     const assessmentReason = active || operation ? '当前量化任务结束后可开始评测。' : '';
     comparison.setAvailable(assessmentAvailable && !evaluationBusy && !legacyPplBusy,
       assessmentReason || (evaluationBusy || legacyPplBusy ? '当前评测结束后可开始困惑度评测。' : ''));
-    models.setLocked(evaluationBusy);
+    model.setLocked(evaluationBusy);
     evaluations.setAvailable(assessmentAvailable && !pplBusy,
       assessmentReason || (pplBusy ? '当前困惑度评测结束后可开始此任务。' : ''));
 
@@ -203,7 +204,7 @@ export function bindTaskPanel(modelPairOptions: ModelPairOptions): (values: Task
     if (polling || operation) return;
     polling = true;
     const snapshot = revision;
-    void models.refresh();
+    void model.refreshLegacyPpl();
     void evaluations.refresh();
 
     try {

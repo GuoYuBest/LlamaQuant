@@ -3,7 +3,8 @@ import repairBefore from '../../evaluations/qwen36-q4km/results/repair-bf16/scor
 import repairAfter from '../../evaluations/qwen36-q4km/results/repair-q4_k_m/scores.json';
 import rules from '../../evaluations/qwen36-q4km/results/rules.json';
 import run from '../../evaluations/qwen36-q4km/results/run-config.json';
-import type { EvaluationKind } from './api';
+import savedComparison from '../../evaluations/gemma4-qwen36/results/comparison-summary.json';
+import type { EvaluationDirection, EvaluationKind } from './api';
 
 interface Metric {
   name: string;
@@ -11,6 +12,11 @@ interface Metric {
   before: string;
   after: string;
   change: string;
+}
+
+export function savedMetricDirection(change: string): EvaluationDirection | null {
+  const value = Number.parseFloat(change.replace(/[−－]/g, '-').replaceAll(',', ''));
+  return Number.isNaN(value) ? null : value > 0 ? 'higher' : value < 0 ? 'lower' : 'equal';
 }
 
 interface MetricGroup {
@@ -269,3 +275,30 @@ export const evaluationReports: readonly EvaluationReport[] = [
     note: `Q4_K_M 多通过的题均是 BF16 输出截断的题（${truncatedThenSolved.map(item => item.id).join('、')}）。两版均未修好 fix-compact。`,
   },
 ];
+
+const { gemma4_12b: gemma, qwen36_35b: qwen } = savedComparison.models;
+
+// Keep these two measured arms in their report order. They use the historical protocol.
+export const savedSuiteMetrics: Record<EvaluationKind, Metric[]> = {
+  extraction: [
+    fractionMetric('整题准确率', [[gemma.extraction.exact, gemma.extraction.n], [qwen.extraction.exact, qwen.extraction.n]]),
+    fractionMetric('严格 JSON 解析', [[gemma.extraction.parsed, gemma.extraction.n], [qwen.extraction.parsed, qwen.extraction.n]]),
+    rateMetric('字段 F1', gemma.extraction.f1, qwen.extraction.f1),
+  ],
+  'question-answering': [
+    fractionMetric('标准题准确率', [[gemma.qa_standard.correct, gemma.qa_standard.n], [qwen.qa_standard.correct, qwen.qa_standard.n]]),
+    numericMetric('开放题正确性 / 2', gemma.qa_open.correctness, qwen.qa_open.correctness, { precision: scoreNumber }),
+    numericMetric('开放题完整性 / 2', gemma.qa_open.completeness, qwen.qa_open.completeness, { precision: scoreNumber }),
+  ],
+  'code-repair': [
+    fractionMetric('整题解决', [[gemma.code_repair.solved, gemma.code_repair.n], [qwen.code_repair.solved, qwen.code_repair.n]]),
+    fractionMetric('修复测试通过 / 计划', [
+      [gemma.code_repair.tests.fail_to_pass.passed, gemma.code_repair.tests.fail_to_pass.expected],
+      [qwen.code_repair.tests.fail_to_pass.passed, qwen.code_repair.tests.fail_to_pass.expected],
+    ]),
+    fractionMetric('回归测试通过 / 计划', [
+      [gemma.code_repair.tests.pass_to_pass.passed, gemma.code_repair.tests.pass_to_pass.expected],
+      [qwen.code_repair.tests.pass_to_pass.passed, qwen.code_repair.tests.pass_to_pass.expected],
+    ]),
+  ],
+};

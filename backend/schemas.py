@@ -23,6 +23,7 @@ class Workspace(ApiModel):
     engine: Engine
     default_quantization: str
     quantization_options: list[str]
+    evaluation_judge_path: str | None = None
 
 
 DirectoryPath = Annotated[str, Field(min_length=1, max_length=32767)]
@@ -37,6 +38,7 @@ class WorkspaceUpdate(ApiModel):
     model_directory: DirectoryPath | None = None
     output_directory: DirectoryPath | None = None
     llama_directory: DirectoryPath | None = None
+    evaluation_judge_path: DirectoryPath | None = None
 
 
 class DirectoryEntry(ApiModel):
@@ -184,11 +186,37 @@ class EvaluationStart(ApiModel):
     judge_path: DirectoryPath | None = None
 
 
+class EvaluationDatasetSave(ApiModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
+
+    kind: EvaluationKind
+    name: Annotated[str, Field(min_length=1, max_length=255)]
+    text: Annotated[str, Field(min_length=1, max_length=1048576)]
+
+
+class EvaluationDatasetSummary(ApiModel):
+    id: EvaluationDigest
+    kind: EvaluationKind
+    name: str
+    case_count: int
+    open_count: int
+
+
+class SoloEvaluationStart(ApiModel):
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: RequestId
+    kind: EvaluationKind
+    dataset_id: EvaluationDigest
+    model_path: DirectoryPath
+
+
 class EvaluationMetric(ApiModel):
     label: str
     source: str
     output: str
     change: str
+    direction: Literal["higher", "lower", "equal"] | None = None
 
 
 class EvaluationCase(ApiModel):
@@ -201,6 +229,26 @@ class EvaluationResult(ApiModel):
     rows: list[EvaluationMetric]
     notes: list[str]
     cases: list[EvaluationCase]
+
+
+class SoloEvaluationMeasure(ApiModel):
+    key: str
+    label: str
+    value: FiniteFloat | None
+    display: str
+    unit: Literal["percentage-points", "points", "count", "seconds"]
+
+
+class SoloEvaluationCase(ApiModel):
+    id: str
+    status: str
+
+
+class SoloEvaluationScore(ApiModel):
+    measures: list[SoloEvaluationMeasure]
+    rank: Annotated[FiniteFloat, Field(ge=0, le=100)] | None
+    notes: list[str]
+    cases: list[SoloEvaluationCase]
 
 
 class EvaluationSnapshot(ApiModel):
@@ -219,10 +267,33 @@ class EvaluationSnapshot(ApiModel):
     engine_version: str
     result: EvaluationResult | None
     error: ErrorDetail | None
+    model_path: str | None = None
+    dataset_id: EvaluationDigest | None = None
+    baseline_model_path: str | None = None
+    baseline_evaluation_id: RequestId | None = None
+    created_at: FiniteFloat | None = None
 
 
 class CurrentEvaluations(ApiModel):
     tasks: list[EvaluationSnapshot]
+
+
+class EvaluationHistoryItem(ApiModel):
+    id: RequestId
+    kind: EvaluationKind
+    dataset_id: EvaluationDigest | None
+    sample_name: str
+    model_path: str
+    baseline_model_path: str | None
+    status: EvaluationStatus
+    score: str | None
+    created_at: FiniteFloat | None
+
+
+class EvaluationLibrary(ApiModel):
+    datasets: list[EvaluationDatasetSummary]
+    history: list[EvaluationHistoryItem]
+    pagination: Pagination
 
 
 class EvaluationPatch(ApiModel):

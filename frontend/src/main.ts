@@ -24,20 +24,21 @@ const quantization = element<HTMLSelectElement>('quantization');
 const outputPath = element('output-path');
 const workbenches = [
   { view: element('quantization-workbench'), link: element<HTMLAnchorElement>('quantization-link') },
-  { view: element('standalone-comparison-panel'), link: element<HTMLAnchorElement>('evaluation-link') },
   { view: element('finetuning-workbench'), link: element<HTMLAnchorElement>('finetuning-link') },
+  { view: element('standalone-comparison-panel'), link: element<HTMLAnchorElement>('evaluation-link') },
 ];
 const comparisonAnchor = element<HTMLDetailsElement>('comparison-panel');
 const workspaceEnvironment = element('workspace-environment');
 const chooseDirectory = bindDirectoryPicker();
+let workspace: Workspace | null = null;
 bindFinetuningPanel(chooseDirectory);
 const settingsButton = bindWorkspaceSettings(applyWorkspaceSettings, chooseDirectory);
 const configureTask = bindTaskPanel({
   browseFile: chooseDirectory,
-  getDirectories: () => ({ source: workspace?.modelDirectory ?? null, output: workspace?.outputDirectory ?? null }),
+  getModelDirectory: () => workspace?.modelDirectory ?? null,
+  getJudgePath: () => workspace?.evaluationJudgePath ?? null,
 });
 
-let workspace: Workspace | null = null;
 let modelPage: ModelPage | null = null;
 let selected: ModelCandidate | null = null;
 let busy = false;

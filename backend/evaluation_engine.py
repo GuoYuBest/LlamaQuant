@@ -52,7 +52,7 @@ class Answer:
 
 Arm = Literal["source", "output", "judge"]
 OwnedProcess = Callable[[list[str]], AbstractContextManager[ManagedProcess]]
-# Match the existing batch evaluator for the two compared models.
+# Match the existing batch evaluator for each tested model.
 _MODEL_SLOTS = 4
 _MODEL_CONTEXT = 3072
 _JUDGE_CONTEXT = 8192
@@ -227,7 +227,7 @@ class EvaluationEngine:
     signature: FileSignature
     version: str
     source: ModelSource
-    output: ModelSource
+    output: ModelSource | None
     judge: ModelSource | None = None
 
     def validate(self) -> None:
@@ -303,6 +303,16 @@ class EvaluationEngine:
 def prepare_engine(
     executable: Path | None, source_path: str, output_path: str, judge_path: str | None,
 ) -> EvaluationEngine:
+    return _prepare_engine(executable, source_path, output_path, judge_path)
+
+
+def prepare_single_engine(executable: Path | None, model_path: str, judge_path: str | None) -> EvaluationEngine:
+    return _prepare_engine(executable, model_path, None, judge_path)
+
+
+def _prepare_engine(
+    executable: Path | None, source_path: str, output_path: str | None, judge_path: str | None,
+) -> EvaluationEngine:
     if executable is None:
         raise EvaluationError("EVALUATION_SERVER_NOT_FOUND", "请在工作区设置中选择含 llama-server.exe 的目录。")
     try:
@@ -311,8 +321,8 @@ def prepare_engine(
     except (OSError, ValueError, RuntimeError) as exc:
         raise EvaluationError("EVALUATION_SERVER_NOT_FOUND", "当前 llama.cpp 目录没有可用的 llama-server.exe。") from exc
     try:
-        source, _ = _selected_model(source_path, "模型 A")
-        output, _ = _selected_model(output_path, "模型 B")
+        source, _ = _selected_model(source_path, "待测模型" if output_path is None else "模型 A")
+        output = _selected_model(output_path, "模型 B")[0] if output_path is not None else None
         judge = _selected_model(judge_path, "裁判模型")[0] if judge_path is not None else None
     except ComparisonError as exc:
         raise EvaluationError(exc.code, str(exc), exc.status_code) from exc
@@ -324,7 +334,8 @@ def prepare_engine(
         model_paths = {os.path.normcase(os.fspath(path)) for path, _ in model.files}
         model_identities = {signature[:2] for _, signature in model.files if signature[1]}
         if paths & model_paths or identities & model_identities:
-            raise EvaluationError("EVALUATION_MODELS_OVERLAP", "模型 A、模型 B 和裁判必须使用各自独立的模型文件。")
+            message = "待测模型和裁判必须使用各自独立的模型文件。" if output is None else "模型 A、模型 B 和裁判必须使用各自独立的模型文件。"
+            raise EvaluationError("EVALUATION_MODELS_OVERLAP", message)
         paths.update(model_paths)
         identities.update(model_identities)
     return EvaluationEngine(executable, signature, _probe_server(executable, signature), source, output, judge)

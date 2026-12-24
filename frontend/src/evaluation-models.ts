@@ -1,80 +1,38 @@
-import { getStandaloneComparison, type Comparison } from './api';
+import { getStandaloneComparison } from './api';
 import type { DirectoryPicker } from './directory-picker';
 import { element } from './dom';
-import { formatSize } from './format';
 
-const modelsKey = 'llamaquant.evaluation-models';
-const percent = new Intl.NumberFormat('zh-CN', {
-  style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 4,
-});
+const modelKey = 'llamaquant.evaluation-model';
 
-interface ModelPair {
-  sourcePath: string;
-  outputPath: string;
-}
-
-export interface ModelPairOptions {
+export interface EvaluationModelOptions {
   browseFile: DirectoryPicker;
-  getDirectories: () => { source: string | null; output: string | null };
+  getModelDirectory: () => string | null;
 }
 
-export function bindEvaluationModels(onChanged: () => void, options: ModelPairOptions) {
-  const panel = element('standalone-comparison-panel');
-
-  function part<T extends HTMLElement = HTMLElement>(name: string): T {
-    const found = panel.querySelector<T>(`[data-part="${name}"]`);
-    if (!found) throw new Error(`Missing evaluation control: ${name}`);
-    return found;
-  }
-
-  const sourcePath = part<HTMLInputElement>('source-path');
-  const outputPath = part<HTMLInputElement>('output-path');
-  const browseSource = part<HTMLButtonElement>('browse-source');
-  const browseOutput = part<HTMLButtonElement>('browse-output');
-  const sourceSize = part('overview-source-size');
-  const outputSize = part('overview-output-size');
-  const sizeChange = part('overview-size-change');
-  const overviewNote = part('overview-note');
-
+export function bindEvaluationModel(onChanged: () => void, options: EvaluationModelOptions) {
+  const path = element<HTMLInputElement>('evaluation-model-path');
+  const browse = element<HTMLButtonElement>('browse-evaluation-model');
   try {
-    const stored = JSON.parse(sessionStorage.getItem(modelsKey) ?? 'null') as Partial<ModelPair> | null;
-    if (typeof stored?.sourcePath === 'string' && typeof stored.outputPath === 'string') {
-      sourcePath.value = stored.sourcePath;
-      outputPath.value = stored.outputPath;
-    }
+    path.value = sessionStorage.getItem(modelKey) ?? '';
   } catch {
-    // An older comparison or active evaluation can still supply the model pair.
+    // A saved run may restore the model when storage is unavailable.
   }
 
-  let edited = Boolean(sourcePath.value || outputPath.value);
+  let edited = Boolean(path.value);
   let locked = false;
-  let legacy: Comparison | null = null;
+  let legacyBusy = false;
   let loading = false;
 
-  function busy(): boolean {
-    return legacy?.status === 'RUNNING' || legacy?.status === 'CANCELLING';
+  function getPath(): string {
+    return path.value.trim();
   }
 
-  function getModelPair(): ModelPair {
-    return { sourcePath: sourcePath.value.trim(), outputPath: outputPath.value.trim() };
+  function restorePath(value: string): void {
+    if (!edited && !getPath()) path.value = value;
   }
 
   function render(): void {
-    const pair = getModelPair();
-    const metrics = legacy?.sourcePath === pair.sourcePath && legacy.outputPath === pair.outputPath ? legacy.metrics : null;
-    sourceSize.textContent = metrics ? formatSize(metrics.sourceBytes) : '待测';
-    outputSize.textContent = metrics ? formatSize(metrics.outputBytes) : '待测';
-    sizeChange.textContent = metrics ? percent.format(metrics.outputBytes / metrics.sourceBytes - 1) : '—';
-    overviewNote.textContent = metrics ? 'GGUF 大小来自所选模型的历史评测记录。'
-      : '选择与历史评测记录一致的模型时显示 GGUF 大小。';
-    sourcePath.disabled = outputPath.disabled = browseSource.disabled = browseOutput.disabled = locked || busy();
-  }
-
-  function restoreModelPair(pair: ModelPair): void {
-    if (edited || sourcePath.value || outputPath.value) return;
-    sourcePath.value = pair.sourcePath;
-    outputPath.value = pair.outputPath;
-    render();
+    path.disabled = browse.disabled = locked || legacyBusy;
   }
 
   function setLocked(next: boolean): void {
@@ -83,43 +41,37 @@ export function bindEvaluationModels(onChanged: () => void, options: ModelPairOp
     render();
   }
 
-  async function refresh(): Promise<void> {
+  async function refreshLegacyPpl(): Promise<void> {
     if (loading) return;
     loading = true;
     try {
-      legacy = await getStandaloneComparison();
-      if (legacy?.sourcePath && legacy.outputPath) {
-        restoreModelPair({ sourcePath: legacy.sourcePath, outputPath: legacy.outputPath });
+      const snapshot = await getStandaloneComparison();
+      const busy = snapshot?.status === 'RUNNING' || snapshot?.status === 'CANCELLING';
+      if (busy !== legacyBusy) {
+        legacyBusy = busy;
+        render();
+        onChanged();
       }
-      render();
-      onChanged();
     } catch {
-      // The backend still arbitrates the execution slot if the legacy status is unavailable.
+      // The backend still guards the execution slot when status is unavailable.
     } finally {
       loading = false;
     }
   }
 
-  function modelInputChanged(): void {
+  path.addEventListener('input', () => {
     edited = true;
     try {
-      sessionStorage.setItem(modelsKey, JSON.stringify(getModelPair()));
+      sessionStorage.setItem(modelKey, getPath());
     } catch {
-      // Keep using the current selection in this page.
+      // Keep the current selection in memory.
     }
-    render();
     onChanged();
-  }
-
-  sourcePath.addEventListener('input', modelInputChanged);
-  outputPath.addEventListener('input', modelInputChanged);
-  browseSource.addEventListener('click', () => {
-    options.browseFile(sourcePath, { initialDirectory: options.getDirectories().source });
   });
-  browseOutput.addEventListener('click', () => {
-    options.browseFile(outputPath, { initialDirectory: options.getDirectories().output });
+  browse.addEventListener('click', () => {
+    options.browseFile(path, { initialDirectory: options.getModelDirectory() });
   });
   render();
 
-  return { getModelPair, restoreModelPair, setLocked, refresh, busy };
+  return { getPath, restorePath, setLocked, refreshLegacyPpl, legacyPplBusy: () => legacyBusy };
 }

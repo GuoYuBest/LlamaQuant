@@ -4,6 +4,7 @@ export interface Workspace {
   engine: { path: string | null; directory: string | null };
   defaultQuantization: string;
   quantizationOptions: string[];
+  evaluationJudgePath?: string | null;
 }
 
 export interface ModelCandidate {
@@ -29,6 +30,7 @@ export interface WorkspaceUpdate {
   modelDirectory?: string;
   outputDirectory?: string;
   llamaDirectory?: string | null;
+  evaluationJudgePath?: string | null;
 }
 
 export interface DirectoryListing {
@@ -99,15 +101,47 @@ export interface StartComparisonRequest {
 
 export type EvaluationKind = 'extraction' | 'question-answering' | 'code-repair';
 export type EvaluationStatus = ComparisonStatus | 'REVIEW_REQUIRED';
+export type EvaluationDirection = 'higher' | 'lower' | 'equal';
 
-export interface StartEvaluationRequest {
+export interface SavedEvaluationDataset {
+  id: string;
+  kind: EvaluationKind;
+  name: string;
+  caseCount: number;
+  openCount: number;
+}
+
+export interface EvaluationHistoryItem {
+  id: string;
+  kind: EvaluationKind;
+  datasetId: string | null;
+  sampleName: string;
+  modelPath: string;
+  baselineModelPath: string | null;
+  status: EvaluationStatus;
+  score: string | null;
+  createdAt: number | null;
+}
+
+export interface EvaluationLibrary {
+  datasets: SavedEvaluationDataset[];
+  history: EvaluationHistoryItem[];
+  pagination: ModelPage['pagination'];
+}
+
+export interface StartSoloEvaluationRequest {
   requestId: string;
   kind: EvaluationKind;
-  sampleName: string;
-  text: string;
-  sourcePath: string;
-  outputPath: string;
-  judgePath?: string;
+  datasetId: string;
+  modelPath: string;
+}
+
+export interface EvaluationMetric {
+  label: string;
+  source: string;
+  output: string;
+  change: string;
+  direction?: EvaluationDirection | null;
 }
 
 export interface EvaluationSnapshot {
@@ -124,8 +158,13 @@ export interface EvaluationSnapshot {
   total: number;
   elapsedSeconds: number;
   engineVersion: string;
+  modelPath?: string | null;
+  datasetId?: string | null;
+  baselineModelPath?: string | null;
+  baselineEvaluationId?: string | null;
+  createdAt?: number | null;
   result: {
-    rows: Array<{ label: string; source: string; output: string; change: string }>;
+    rows: EvaluationMetric[];
     notes: string[];
     cases: Array<{ id: string; source: string; output: string }>;
   } | null;
@@ -249,8 +288,21 @@ export function getEvaluation(id: string, signal: AbortSignal): Promise<Evaluati
   return requestJson(evaluationPath(id), { headers: localHeaders, signal });
 }
 
-export function startEvaluation(request: StartEvaluationRequest): Promise<EvaluationSnapshot> {
-  return requestJson('/api/evaluations', {
+export function getEvaluationLibrary(page: number, signal: AbortSignal): Promise<EvaluationLibrary> {
+  const query = new URLSearchParams({ page: String(page), pageSize: '50' });
+  return requestJson(`/api/evaluation-library?${query}`, { headers: localHeaders, signal });
+}
+
+export function saveEvaluationDataset(request: { kind: EvaluationKind; name: string; text: string }): Promise<SavedEvaluationDataset> {
+  return requestJson('/api/evaluation-library/datasets', {
+    method: 'POST',
+    headers: { ...localHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+}
+
+export function startSoloEvaluation(request: StartSoloEvaluationRequest): Promise<EvaluationSnapshot> {
+  return requestJson('/api/evaluations/solo', {
     method: 'POST',
     headers: { ...localHeaders, 'Content-Type': 'application/json' },
     body: JSON.stringify(request),

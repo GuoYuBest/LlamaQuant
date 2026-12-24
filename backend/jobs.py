@@ -27,8 +27,22 @@ from .comparison import (
     read_perplexity,
     source_receipt,
 )
-from .evaluation_engine import EvaluationEngine, EvaluationError, prepare_engine
-from .evaluation_scoring import EvaluationDataset, load_review, parse_dataset, score_code, score_text, stage_code
+from .evaluation_engine import EvaluationEngine, EvaluationError, prepare_engine, prepare_single_engine
+from .evaluation_records import (
+    DATASET_DIRECTORY,
+    DEFAULT_DATASETS,
+    EVALUATION_RECORDS_SCHEMA,
+    EVALUATION_SELECT,
+    comparison_result,
+    dataset_summary,
+    history_item,
+    scoring_protocol,
+    stable_digest,
+)
+from .evaluation_scoring import (
+    EvaluationDataset, load_review, parse_dataset, score_code, score_single_code, score_single_text,
+    score_text, stage_code, stage_single_code,
+)
 from .processes import ManagedProcess
 from .quantize import QuantizationError
 from .schemas import (
@@ -37,11 +51,17 @@ from .schemas import (
     ComparisonSnapshot,
     ComparisonStart,
     ErrorDetail,
+    EvaluationDatasetSave,
+    EvaluationDatasetSummary,
     EvaluationKind,
+    EvaluationLibrary,
     EvaluationResult,
     EvaluationReview,
     EvaluationSnapshot,
     EvaluationStart,
+    Pagination,
+    SoloEvaluationScore,
+    SoloEvaluationStart,
     StandaloneComparisonStart,
     TaskLogs,
     TaskSnapshot,
@@ -220,6 +240,9 @@ def _evaluation_snapshot(row: sqlite3.Row) -> EvaluationSnapshot:
         elapsed_seconds=int(elapsed),
         result=EvaluationResult.model_validate_json(row["result_json"]) if row["result_json"] else None,
         error=ErrorDetail(code=row["error_code"], message=row["error_message"]) if row["error_code"] else None,
+        model_path=row["output_path"] if row["dataset_id"] else None, dataset_id=row["dataset_id"],
+        baseline_model_path=row["baseline_model_path"], baseline_evaluation_id=row["baseline_id"],
+        created_at=row["created_at"],
     )
 
 
@@ -268,10 +291,12 @@ class Jobs:
             with self._db() as db:
                 db.execute("PRAGMA journal_mode=WAL")
                 db.executescript(SCHEMA)
+                db.executescript(EVALUATION_RECORDS_SCHEMA)
                 _init_comparisons(db)
             self._recover()
             self._recover_comparisons()
             self._recover_evaluations()
+            self._seed_evaluation_datasets()
         except BaseException:
             self._lease.close()
             raise
@@ -494,7 +519,7 @@ class Jobs:
             return self._comparison_by_id(task_id, comparison_id)
 
     def _find_evaluation(self, db: sqlite3.Connection, evaluation_id: str) -> sqlite3.Row:
-        row = db.execute("SELECT * FROM evaluations WHERE id = ?", (evaluation_id,)).fetchone()
+        row = db.execute(EVALUATION_SELECT + " WHERE e.id = ?", (evaluation_id,)).fetchone()
         if row is None:
             raise JobError(404, "EVALUATION_NOT_FOUND", "找不到该评测任务。")
         return row
@@ -506,21 +531,134 @@ class Jobs:
     def current_evaluations(self) -> list[EvaluationSnapshot]:
         with self._db() as db:
             rows = db.execute(
-                """SELECT * FROM evaluations WHERE rowid IN (
+                EVALUATION_SELECT + """ WHERE e.rowid IN (
                     SELECT max(rowid) FROM evaluations GROUP BY kind
-                ) ORDER BY rowid DESC"""
+                ) ORDER BY e.rowid DESC"""
             ).fetchall()
         return [_evaluation_snapshot(row) for row in rows]
 
     def _evaluation_replay(
         self, db: sqlite3.Connection, evaluation_id: str, payload: str,
     ) -> EvaluationSnapshot | None:
-        row = db.execute("SELECT * FROM evaluations WHERE id = ?", (evaluation_id,)).fetchone()
+        row = db.execute(EVALUATION_SELECT + " WHERE e.id = ?", (evaluation_id,)).fetchone()
         if row is None:
             return None
         if row["request_json"] != payload:
             raise JobError(409, "REQUEST_ID_REUSED", "此启动请求标识已用于不同的评测参数。")
         return _evaluation_snapshot(row)
+
+    def _seed_evaluation_datasets(self) -> None:
+        with self._db() as db:
+            configured = {row["kind"] for row in db.execute("SELECT kind FROM evaluation_dataset_selections")}
+        for kind, name in DEFAULT_DATASETS.items():
+            if kind in configured:
+                continue
+            try:
+                with (DATASET_DIRECTORY / name).open("rb") as dataset:
+                    raw = dataset.read(1_048_577)
+                request = EvaluationDatasetSave(kind=kind, name=name, text=raw.decode("utf-8"))
+                self.save_evaluation_dataset(request)
+            except FileNotFoundError:
+                continue
+            except (OSError, ValueError, JobError) as exc:
+                logger.warning("Could not load default evaluation dataset %s: %s", name, exc)
+
+    def save_evaluation_dataset(self, request: EvaluationDatasetSave) -> EvaluationDatasetSummary:
+        try:
+            dataset = parse_dataset(request.kind, request.text)
+        except EvaluationError as exc:
+            raise JobError(exc.status_code, exc.code, str(exc)) from exc
+        # Browser uploads and local readers can differ only in the BOM or line endings.
+        text = request.text.removeprefix("\ufeff").replace("\r\n", "\n")
+        dataset_id = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        with self._lock, self._db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute(
+                """INSERT INTO evaluation_datasets(kind, id, name, text, case_count, open_count)
+                   VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(kind, id) DO NOTHING""",
+                (request.kind, dataset_id, request.name, text, len(dataset.cases), dataset.open_count),
+            )
+            db.execute(
+                """INSERT INTO evaluation_dataset_selections(kind, dataset_id) VALUES (?, ?)
+                   ON CONFLICT(kind) DO UPDATE SET dataset_id = excluded.dataset_id""",
+                (request.kind, dataset_id),
+            )
+            row = db.execute(
+                "SELECT * FROM evaluation_datasets WHERE kind = ? AND id = ?", (request.kind, dataset_id),
+            ).fetchone()
+            return dataset_summary(row)
+
+    def evaluation_library(self, page: int, page_size: int) -> EvaluationLibrary:
+        with self._db() as db:
+            db.execute("BEGIN")
+            datasets = db.execute("""SELECT d.* FROM evaluation_datasets d
+                JOIN evaluation_dataset_selections s ON s.kind = d.kind AND s.dataset_id = d.id
+                ORDER BY d.kind""").fetchall()
+            total = db.execute("SELECT count(*) FROM evaluations").fetchone()[0]
+            offset = (page - 1) * page_size
+            rows = db.execute(EVALUATION_SELECT + " ORDER BY e.rowid DESC LIMIT ? OFFSET ?",
+                              (page_size, offset)).fetchall() if offset < total else []
+        return EvaluationLibrary(
+            datasets=[dataset_summary(row) for row in datasets], history=[history_item(row) for row in rows],
+            pagination=Pagination(page=page, page_size=page_size, total_items=total,
+                                  total_pages=(total + page_size - 1) // page_size),
+        )
+
+    def start_solo_evaluation(
+        self, request: SoloEvaluationStart, executable: Path | None, judge_path: str | None,
+    ) -> EvaluationSnapshot:
+        evaluation_id = request.request_id
+        payload = json.dumps({"mode": "solo", **request.model_dump(exclude={"request_id"})},
+                             ensure_ascii=False, sort_keys=True)
+        with self._lock, self._db() as db:
+            existing = self._evaluation_replay(db, evaluation_id, payload)
+            if existing is not None:
+                return existing
+            self._check_idle(db)
+            saved = db.execute("SELECT * FROM evaluation_datasets WHERE kind = ? AND id = ?",
+                               (request.kind, request.dataset_id)).fetchone()
+        if saved is None:
+            raise JobError(404, "EVALUATION_DATASET_NOT_FOUND", "找不到这份已保存的评测集。")
+        try:
+            dataset = parse_dataset(request.kind, saved["text"])
+            if dataset.has_open and not judge_path:
+                raise EvaluationError("JUDGE_MODEL_REQUIRED", "评测集含开放题，请先在工作区设置中配置独立裁判模型。")
+            engine = prepare_single_engine(executable, request.model_path, judge_path if dataset.has_open else None)
+        except EvaluationError as exc:
+            raise JobError(exc.status_code, exc.code, str(exc)) from exc
+        protocol = scoring_protocol(engine, dataset)
+        model_identity = stable_digest([signature for _, signature in engine.source.files])
+        with self._lock:
+            with self._db() as db:
+                db.execute("BEGIN IMMEDIATE")
+                existing = self._evaluation_replay(db, evaluation_id, payload)
+                if existing is not None:
+                    return existing
+                self._check_idle(db)
+                baseline = db.execute(
+                    """SELECT s.evaluation_id FROM solo_evaluations s JOIN evaluations e ON e.id = s.evaluation_id
+                       WHERE e.kind = ? AND s.dataset_id = ? AND s.protocol_key = ?
+                         AND e.status = 'SUCCEEDED' AND s.rank IS NOT NULL AND s.score_json IS NOT NULL
+                       ORDER BY s.rank DESC, e.rowid ASC LIMIT 1""", (request.kind, request.dataset_id, protocol),
+                ).fetchone()
+                created = time.time()
+                db.execute(
+                    """INSERT INTO evaluations(id, kind, request_json, sample_name, source_path, output_path, judge_path,
+                         engine_version, status, phase, case_count, total, active_since)
+                       VALUES (?, ?, ?, ?, '', ?, ?, ?, 'RUNNING', 'OUTPUT', ?, ?, ?)""",
+                    (evaluation_id, request.kind, payload, saved["name"], str(engine.source.entry),
+                     str(engine.judge.entry) if engine.judge else None, engine.version,
+                     len(dataset.cases), len(dataset.cases) + dataset.open_count, created),
+                )
+                db.execute(
+                    """INSERT INTO solo_evaluations(evaluation_id, dataset_id, protocol_key, model_identity,
+                         baseline_id, created_at) VALUES (?, ?, ?, ?, ?, ?)""",
+                    (evaluation_id, request.dataset_id, protocol, model_identity,
+                     baseline["evaluation_id"] if baseline else None, created),
+                )
+            return self._start_evaluation_worker(
+                evaluation_id, lambda active: self._generate_evaluation(active, request.kind, engine, dataset, single=True),
+            )
 
     def start_evaluation(self, request: EvaluationStart, executable: Path | None) -> EvaluationSnapshot:
         evaluation_id = request.request_id
@@ -576,7 +714,9 @@ class Jobs:
         if row["status"] != "REVIEW_REQUIRED":
             raise JobError(409, "EVALUATION_REVIEW_UNAVAILABLE", "该任务目前没有待审阅的补丁。")
         try:
-            review = EvaluationReview.model_validate(load_review(self._evaluation_directory(evaluation_id)))
+            review = EvaluationReview.model_validate(load_review(
+                self._evaluation_directory(evaluation_id), single=row["dataset_id"] is not None,
+            ))
         except EvaluationError as exc:
             raise JobError(exc.status_code, exc.code, str(exc)) from exc
         if review.digest != row["review_digest"]:
@@ -601,7 +741,8 @@ class Jobs:
                     (time.time(), evaluation_id),
                 )
             return self._start_evaluation_worker(
-                evaluation_id, lambda active: (self._test_evaluation_patches(active, digest), None),
+                evaluation_id,
+                lambda active: (self._test_evaluation_patches(active, digest, single=row["dataset_id"] is not None), None),
             )
 
     def cancel_evaluation(self, evaluation_id: str) -> EvaluationSnapshot:
@@ -626,7 +767,8 @@ class Jobs:
             return _evaluation_snapshot(self._find_evaluation(db, evaluation_id))
 
     def _start_evaluation_worker(
-        self, evaluation_id: str, work: Callable[[_ActiveJob], tuple[EvaluationResult | None, str | None]],
+        self, evaluation_id: str,
+        work: Callable[[_ActiveJob], tuple[EvaluationResult | SoloEvaluationScore | None, str | None]],
     ) -> EvaluationSnapshot:
         initial = self.evaluation(evaluation_id)
         active = _ActiveJob(evaluation_id)
@@ -645,10 +787,20 @@ class Jobs:
         return initial
 
     def _finish_evaluation(
-        self, evaluation_id: str, status: str, *, result: EvaluationResult | None = None,
+        self, evaluation_id: str, status: str, *, result: EvaluationResult | SoloEvaluationScore | None = None,
         review_digest: str | None = None, error: ErrorDetail | None = None,
     ) -> None:
         with self._db() as db:
+            if isinstance(result, SoloEvaluationScore):
+                row = db.execute(
+                    """SELECT best.score_json FROM solo_evaluations current
+                       LEFT JOIN solo_evaluations best ON current.baseline_id = best.evaluation_id
+                       WHERE current.evaluation_id = ?""", (evaluation_id,),
+                ).fetchone()
+                baseline = SoloEvaluationScore.model_validate_json(row["score_json"]) if row["score_json"] else None
+                db.execute("UPDATE solo_evaluations SET rank = ?, score_json = ? WHERE evaluation_id = ?",
+                           (result.rank, result.model_dump_json(), evaluation_id))
+                result = comparison_result(result, baseline)
             db.execute(
                 """UPDATE evaluations SET status = ?, phase = NULL, active_since = NULL,
                     elapsed_seconds = elapsed_seconds + coalesce(max(0, ? - active_since), 0),
@@ -659,7 +811,8 @@ class Jobs:
             )
 
     def _run_evaluation(
-        self, active: _ActiveJob, work: Callable[[_ActiveJob], tuple[EvaluationResult | None, str | None]],
+        self, active: _ActiveJob,
+        work: Callable[[_ActiveJob], tuple[EvaluationResult | SoloEvaluationScore | None, str | None]],
     ) -> None:
         result = review_digest = error = None
         status = "SUCCEEDED"
@@ -698,8 +851,9 @@ class Jobs:
             db.execute("UPDATE evaluations SET phase = ? WHERE id = ?", (phase, active.id))
 
     def _generate_evaluation(
-        self, active: _ActiveJob, kind: EvaluationKind, engine: EvaluationEngine, dataset: EvaluationDataset,
-    ) -> tuple[EvaluationResult | None, str | None]:
+        self, active: _ActiveJob, kind: EvaluationKind, engine: EvaluationEngine, dataset: EvaluationDataset, *,
+        single: bool = False,
+    ) -> tuple[EvaluationResult | SoloEvaluationScore | None, str | None]:
         def check_stop() -> None:
             self._check_stop(active)
 
@@ -711,32 +865,43 @@ class Jobs:
                 self._check_stop(active)
                 db.execute("UPDATE evaluations SET completed = completed + 1 WHERE id = ?", (active.id,))
 
-        self._evaluation_phase(active, "SOURCE")
+        self._evaluation_phase(active, "OUTPUT" if single else "SOURCE")
         source = engine.run("source", dataset.prompts, own, check_stop, answer_received)
-        self._evaluation_phase(active, "OUTPUT")
-        output = engine.run("output", dataset.prompts, own, check_stop, answer_received)
+        output = None
+        if not single:
+            self._evaluation_phase(active, "OUTPUT")
+            output = engine.run("output", dataset.prompts, own, check_stop, answer_received)
         engine.validate()
         if kind == "code-repair":
             check_stop()
             directory = self._evaluation_directory(active.id)
             directory.mkdir(parents=True, exist_ok=False)
-            review = EvaluationReview.model_validate(stage_code(dataset, source, output, directory, own, check_stop))
+            staged = (stage_single_code(dataset, source, directory, own, check_stop) if output is None
+                      else stage_code(dataset, source, output, directory, own, check_stop))
+            review = EvaluationReview.model_validate(staged)
             if review.patches:
                 return None, review.digest
             self._evaluation_phase(active, "PATCH_TESTS")
-            return self._test_evaluation_patches(active, review.digest), None
+            return self._test_evaluation_patches(active, review.digest, single=single), None
         if dataset.has_open:
             self._evaluation_phase(active, "JUDGE")
+        if output is None:
+            result = score_single_text(dataset, source, engine, own, check_stop, answer_received)
+            engine.validate()
+            return SoloEvaluationScore.model_validate(result), None
         result = score_text(dataset, source, output, engine, own, check_stop, answer_received)
         engine.validate()
         return EvaluationResult.model_validate(result), None
 
-    def _test_evaluation_patches(self, active: _ActiveJob, digest: str) -> EvaluationResult:
-        result = score_code(
+    def _test_evaluation_patches(
+        self, active: _ActiveJob, digest: str, *, single: bool = False,
+    ) -> EvaluationResult | SoloEvaluationScore:
+        score = score_single_code if single else score_code
+        result = score(
             self._evaluation_directory(active.id), digest,
             lambda command: self._owned_process(active, command), lambda: self._check_stop(active),
         )
-        return EvaluationResult.model_validate(result)
+        return SoloEvaluationScore.model_validate(result) if single else EvaluationResult.model_validate(result)
 
     def _replay(self, db: sqlite3.Connection, task_id: str, payload: str) -> TaskSnapshot | None:
         row = db.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()

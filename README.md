@@ -20,6 +20,8 @@ npm --prefix frontend run build
 
 在 WebUI 打开「工作区设置」，选择模型库、导出目录和 llama.cpp 所在目录。目录需已存在。选定 llama.cpp 目录后，后台会在该目录下查找 `llama-quantize.exe`。清空该字段可恢复自动查找。设置保存在项目的 `.llamaquant/workspace.json`，重启后继续使用，保存的选项优先于下面的启动配置。
 
+![Qwen3.6-35B-A3B 完成 Q4_K_M 量化后的工作台，显示进度、耗时、产物路径和日志](docs/images/quantization-complete.png)
+
 ## 暂停与继续
 
 量化运行时可暂停并从原进度继续。暂停期间保留进程、已用内存和未完成文件，任务仍占用执行名额。关闭或刷新网页后可重新连接后台。后台退出或系统重启会中断进程，需重新启动量化任务。任务状态和日志保存在 `.llamaquant/tasks.sqlite3`。
@@ -29,6 +31,8 @@ npm --prefix frontend run build
 在工作台的「模型评测」中选择同一模型的量化前、量化后 GGUF，添加测试文本并点击「开始评测」。也可以在量化成功后，从任务的「量化前后对比」直接评测该次输入和产物。评测文本可以粘贴或从本地 UTF-8 文本文件读取。
 
 后台使用 `llama-perplexity.exe` 和同一份文本分别测量两个模型，并显示困惑度（PPL）、实际文件大小及各自的变化比例。量化和评测共享执行名额。关闭或刷新网页后可以继续查看评测状态及结果。
+
+![Qwen3.6-35B-A3B 在两个中文文本片段上的评测结果，PPL 从 23.5471 升至 24.0619，GGUF 大小从 64.6 GiB 降至 19.7 GiB](docs/images/model-evaluation-result.png)
 
 ## 启动配置
 

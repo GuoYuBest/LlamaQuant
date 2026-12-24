@@ -17,6 +17,7 @@
         <nav class="workspace-nav" aria-label="工作台">
           <a id="quantization-link" href="#quantization-workbench" aria-current="page">模型量化</a>
           <a id="evaluation-link" href="#standalone-comparison-panel">模型评测</a>
+          <a id="finetuning-link" href="#finetuning-workbench">模型微调</a>
         </nav>
         <div class="header-actions">
           <p id="connection-status" class="connection-status" data-status="checking" role="status">正在连接后台</p>
@@ -196,7 +197,107 @@
         </section>
       </section>
 
-      <section class="panel environment" aria-labelledby="environment-title">
+      <section id="finetuning-workbench" aria-labelledby="finetuning-title" hidden>
+        <div class="intro">
+          <h1 id="finetuning-title">模型微调</h1>
+          <p>选择本地基础模型和训练集，配置 LoRA 或 QLoRA 微调。</p>
+        </div>
+
+        <div class="workbench">
+          <section class="panel" aria-labelledby="finetuning-inputs-title">
+            <div class="panel-heading"><h2 id="finetuning-inputs-title">基础模型与训练集</h2></div>
+            <div class="task-content">
+              <div class="field">
+                <label class="field-label" for="finetuning-model-directory">基础模型目录</label>
+                <div class="path-field">
+                  <input id="finetuning-model-directory" class="path path-input" placeholder="输入或选择模型目录"
+                    autocomplete="off" spellcheck="false" aria-describedby="finetuning-model-hint" />
+                  <button type="button" id="finetuning-browse-model" class="button"
+                    aria-label="浏览基础模型目录" aria-haspopup="dialog">浏览</button>
+                </div>
+                <p id="finetuning-model-hint" class="field-hint">选择包含 safetensors 权重、模型配置和 tokenizer 的目录。</p>
+              </div>
+              <div class="field">
+                <p class="field-label">训练集</p>
+                <div class="finetuning-dataset-actions">
+                  <button type="button" id="finetuning-choose-dataset" class="button" aria-describedby="finetuning-dataset-hint">选择训练集</button>
+                  <input type="file" id="finetuning-dataset" aria-label="训练集文件" accept=".json,.jsonl,application/json,application/x-ndjson" hidden />
+                  <p id="finetuning-dataset-name" class="field-hint path" role="status">尚未选择文件</p>
+                </div>
+                <p id="finetuning-dataset-hint" class="field-hint">支持 UTF-8 JSON 和 JSONL。</p>
+                <p id="finetuning-dataset-error" class="inline-error" role="status" hidden></p>
+                <details id="finetuning-dataset-preview" class="report-details task-log" hidden>
+                  <summary>预览训练集开头</summary>
+                  <pre id="finetuning-dataset-text" class="path" aria-label="训练集预览" tabindex="0"></pre>
+                </details>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel configuration" aria-labelledby="finetuning-config-title">
+            <div class="panel-heading config-heading"><h2 id="finetuning-config-title">微调配置</h2></div>
+            <div class="configuration-fields">
+              <div class="field">
+                <label class="field-label" for="finetuning-method">微调方法</label>
+                <select id="finetuning-method">
+                  <option value="qlora">QLoRA · 4 位加载</option>
+                  <option value="lora">LoRA</option>
+                </select>
+              </div>
+              <div class="finetuning-parameter-fields">
+                <div>
+                  <label class="field-label" for="finetuning-epochs">训练轮数</label>
+                  <input id="finetuning-epochs" type="number" class="path-input" min="0.1" step="any" value="1" />
+                </div>
+                <div>
+                  <label class="field-label" for="finetuning-learning-rate">学习率</label>
+                  <input id="finetuning-learning-rate" type="number" class="path-input" min="0" step="any" value="0.0002" />
+                </div>
+                <div>
+                  <label class="field-label" for="finetuning-context">上下文长度</label>
+                  <input id="finetuning-context" type="number" class="path-input" min="1" step="1" value="2048" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="finetuning-output-directory">适配器输出目录</label>
+                <div class="path-field">
+                  <input id="finetuning-output-directory" class="path path-input" placeholder="输入或选择输出目录" autocomplete="off" spellcheck="false" />
+                  <button type="button" id="finetuning-browse-output" class="button"
+                    aria-label="浏览适配器输出目录" aria-haspopup="dialog">浏览</button>
+                </div>
+              </div>
+            </div>
+            <div class="config-footer">
+              <button type="button" class="button button-primary start" disabled aria-describedby="finetuning-execution-note">开始微调</button>
+              <p id="finetuning-execution-note">训练功能待接入</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel task-panel" aria-labelledby="finetuning-task-title">
+          <div class="panel-heading task-heading">
+            <h2 id="finetuning-task-title">微调任务</h2>
+            <p class="task-status">暂无任务</p>
+          </div>
+          <div class="task-content">
+            <dl class="task-metrics">
+              <div><dt>训练步数</dt><dd>—</dd></div>
+              <div><dt>训练 Loss</dt><dd>—</dd></div>
+              <div><dt>耗时</dt><dd>—</dd></div>
+            </dl>
+            <div class="field task-artifact">
+              <p class="field-label">适配器路径</p>
+              <p class="output-path path">—</p>
+            </div>
+            <div class="field task-log">
+              <p class="field-label">训练日志</p>
+              <pre class="path">暂无日志</pre>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="workspace-environment" class="panel environment" aria-labelledby="environment-title">
         <h2 id="environment-title">本机环境</h2>
         <dl class="environment-list">
           <div>

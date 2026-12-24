@@ -130,7 +130,7 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 .intro { margin-bottom: 29px; }
 
 /* Top-level links should land above the shared navigation. */
-#quantization-workbench, #standalone-comparison-panel { scroll-margin-block-start: 100vh; }
+#quantization-workbench, #standalone-comparison-panel, #finetuning-workbench { scroll-margin-block-start: 100vh; }
 
 h1 {
   font-size: clamp(28px, 3vw, 38px);
@@ -529,6 +529,20 @@ dl.comparison-models { margin-top: 10px; }
 
 .path-input:disabled { color: var(--muted); background: var(--soft); }
 .field-hint { margin-top: 5px; font-size: 12px; color: var(--muted); }
+
+.finetuning-dataset-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.finetuning-dataset-actions .field-hint { margin: 0; }
+#finetuning-dataset-error { margin: 10px 0 0; }
+#finetuning-dataset-preview pre { margin-top: 8px; }
+
+.finetuning-parameter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 102px), 1fr));
+  gap: 10px;
+  margin-block: 16px;
+}
+
+.finetuning-parameter-fields input { width: 100%; font: inherit; font-variant-numeric: tabular-nums; }
 
 .dialog-message {
   margin-top: 12px;

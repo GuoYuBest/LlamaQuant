@@ -2,6 +2,7 @@ import { apiErrorMessage, getModels, getWorkspace, type ModelCandidate, type Mod
 import { bindDirectoryPicker } from './directory-picker';
 import { element } from './dom';
 import { renderSavedEvaluations } from './evaluation-tasks';
+import { bindFinetuningPanel } from './finetuning-panel';
 import { formatSize } from './format';
 import { bindTaskPanel } from './task-panel';
 import { bindWorkspaceSettings } from './workspace-settings';
@@ -22,12 +23,15 @@ const pageLabel = element('page-label');
 const selectedModel = element('selected-model');
 const quantization = element<HTMLSelectElement>('quantization');
 const outputPath = element('output-path');
-const quantizationView = element('quantization-workbench');
-const evaluationView = element('standalone-comparison-panel');
+const workbenches = [
+  { view: element('quantization-workbench'), link: element<HTMLAnchorElement>('quantization-link') },
+  { view: element('standalone-comparison-panel'), link: element<HTMLAnchorElement>('evaluation-link') },
+  { view: element('finetuning-workbench'), link: element<HTMLAnchorElement>('finetuning-link') },
+];
 const linkedComparison = element('comparison-panel');
-const quantizationLink = element('quantization-link');
-const evaluationLink = element('evaluation-link');
+const workspaceEnvironment = element('workspace-environment');
 const chooseDirectory = bindDirectoryPicker();
+bindFinetuningPanel(chooseDirectory);
 const settingsButton = bindWorkspaceSettings(applyWorkspaceSettings, chooseDirectory);
 const configureTask = bindTaskPanel({
   browseFile: chooseDirectory,
@@ -41,12 +45,15 @@ let busy = false;
 
 function showWorkbench(): void {
   const linked = location.hash === `#${linkedComparison.id}`;
-  const evaluating = linked || location.hash === `#${evaluationView.id}`;
-  quantizationView.hidden = evaluating;
-  evaluationView.hidden = !evaluating;
-  (evaluating ? quantizationLink : evaluationLink).removeAttribute('aria-current');
-  (evaluating ? evaluationLink : quantizationLink).setAttribute('aria-current', 'page');
-  document.title = `LlamaQuant · ${evaluating ? '模型评测' : '模型量化'}`;
+  const hash = linked ? '#standalone-comparison-panel' : location.hash;
+  const active = workbenches.find(({ link }) => link.hash === hash) ?? workbenches[0];
+  for (const workbench of workbenches) {
+    workbench.view.hidden = workbench !== active;
+    if (workbench === active) workbench.link.setAttribute('aria-current', 'page');
+    else workbench.link.removeAttribute('aria-current');
+  }
+  workspaceEnvironment.hidden = active.view.id === 'finetuning-workbench';
+  document.title = `LlamaQuant · ${active.link.textContent}`;
   if (linked && !linkedComparison.hidden) linkedComparison.scrollIntoView();
   else window.scrollTo(0, 0);
 }
